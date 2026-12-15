@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Jumpmaster
+Comment=Open-source computer-use agent: full screen by default, Private mode for one app
+Exec=jumpmaster
+Icon=jumpmaster
+Terminal=true
+Categories=Utility;

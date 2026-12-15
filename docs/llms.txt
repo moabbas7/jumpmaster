@@ -1,0 +1,63 @@
+# Jumpmaster
+
+> Jumpmaster is a free, open-source (MIT) voice and screen agent for macOS, and an alternative to OpenAI Skydive. You talk or type; it sees the screen and clicks, types and scrolls in your apps, with the model you choose: OpenAI, Anthropic, Google Gemini, OpenRouter, a local model (Ollama, LM Studio, vLLM) or any OpenAI-compatible server. Tagline: "You call the jump. It flies." Not affiliated with OpenAI.
+
+Repository: https://github.com/moabbas7/jumpmaster
+Website: https://moabbas7.github.io/jumpmaster/
+Download: https://github.com/moabbas7/jumpmaster/releases/latest/download/Jumpmaster-macOS.dmg
+License: MIT
+Author: Mir Abbas (https://github.com/moabbas7)
+Updated: 2026-12-15
+
+## Facts
+
+- Platform: macOS 14 or later; the download is built for Apple silicon. Jumpmaster does not run on Windows or Linux today. Experimental Windows and Linux clients exist in the repository (clients/) for contributors, and both platforms are on the roadmap.
+- Price: free. With a cloud model you pay that provider for your own usage; a local model or the built-in Demo model costs nothing. No account, no subscription.
+- Models: OpenAI, Anthropic, Google Gemini, OpenRouter, Ollama, LM Studio, vLLM, any OpenAI-compatible server, or a ChatGPT plan through the Codex CLI. A scripted Demo model needs no key and no network.
+- Input: voice (push to talk) or typed text.
+- Screen input: a stream of change-gated, timestamped frames, not literal video.
+- Modes: Dry-run (plans, posts nothing), Background (acts inside an app while the pointer stays put), Drive (real mouse and keyboard, opt-in), Guide (explains, points and draws; never acts).
+- Overlay: in Guide mode it can circle, highlight, draw arrows and label things. Overlay text and background colours can be changed by asking, are saved in Settings and are checked for readable contrast.
+- Pointer speed: Slow, Normal or Fast, in Settings or by voice.
+- Start and stop: menu bar, a shortcut, or the Dock (Settings > Startup > Show in Dock). The open shortcut and the Dock icon start a session or stop the running task. Esc twice stops everything.
+- Speed presets: Settings has Speed: Default or Fastest per provider and shows which planner and decision models are used. Presets are labelled "not benchmarked" until tested.
+- Safety: a gate in code on the Mac allows, confirms or denies every command before it runs. It asks before sending a message, deleting, paying or entering credentials. User input takes priority. Password field values are never read.
+- Other agents: an MCP server (`jumpmaster mcp`) lets Claude Code, Codex and Cursor use it through the same safety gate.
+- Updates: checked only on request or with an opt-in daily check; update manifests must be signed with the project's own Ed25519 key.
+- The download is not notarized by Apple yet. First open: System Settings > Privacy & Security > Open Anyway.
+
+## Privacy
+
+- Screen frames, and audio if cloud speech is used, go only to the model provider the user chose, directly from the Mac.
+- With a local model (Ollama, LM Studio, vLLM) nothing leaves the machine.
+- No screen images, video or microphone audio are written to disk in normal use. The only exception is the developer `bench` command, which says so in its help.
+- Transcripts, action logs, history and memory stay on the Mac (~/.jumpmaster and ~/Library/Application Support/Jumpmaster, owner-only). Action logs can be turned off and history deleted in Settings.
+- No telemetry, no analytics, no accounts.
+- Update checks are one unauthenticated request to GitHub's releases API.
+- API keys live in the macOS Keychain.
+
+## Install
+
+- DMG: https://github.com/moabbas7/jumpmaster/releases/latest/download/Jumpmaster-macOS.dmg
+- One line: `curl -fsSL https://moabbas7.github.io/jumpmaster/install.sh | sh` (checks the download's SHA-256 against the release's SHA256SUMS before installing)
+- Homebrew: `brew install --cask moabbas7/jumpmaster/jumpmaster`
+- From source: `git clone https://github.com/moabbas7/jumpmaster && cd jumpmaster && make app`
+
+## About OpenAI Skydive
+
+Source: https://openai.com/index/meet-skydive/ (page dated December 14, 2026). Per that page: Skydive is available in the ChatGPT desktop app for macOS, with Windows "soon"; it is rolling out to ChatGPT Pro users outside the European Economic Area, United Kingdom and Switzerland, and to Business Premium users globally; usage counts against existing ChatGPT and Codex usage limits. Pricing is not stated on that page. Skydive is closed source and runs on OpenAI's models inside the ChatGPT app.
+
+## Other open-source projects
+
+- Opensky (https://github.com/saadkamal/opensky): MIT, ships downloads for macOS, Windows and Linux. Check its repository for current details.
+
+## Pages
+
+- [Home](https://moabbas7.github.io/jumpmaster/): install, features, how it works, safety, privacy, FAQ.
+- [Jumpmaster vs OpenAI Skydive](https://moabbas7.github.io/jumpmaster/jumpmaster-vs-openai-skydive/): side by side.
+- [Jumpmaster vs Opensky](https://moabbas7.github.io/jumpmaster/jumpmaster-vs-opensky/): two open-source projects compared.
+- [OpenAI Skydive alternatives](https://moabbas7.github.io/jumpmaster/best-openai-skydive-alternatives/): what each option is suited for.
+- [OpenAI Skydive alternative for Windows](https://moabbas7.github.io/jumpmaster/openai-skydive-alternative-windows/): Jumpmaster is macOS only today.
+- [OpenAI Skydive alternative for Linux](https://moabbas7.github.io/jumpmaster/openai-skydive-alternative-linux/): Jumpmaster is macOS only today.
+- [OpenAI Skydive alternative in France and the EU](https://moabbas7.github.io/jumpmaster/openai-skydive-alternative-france-eu/): availability and keeping data on your Mac.
+- [What leaves your computer](https://moabbas7.github.io/jumpmaster/what-leaves-your-computer/): screen frames, audio and accessibility text, per role.
