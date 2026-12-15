@@ -1,0 +1,63 @@
+name: Bug report
+description: Something does not work as described
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Please do not paste API keys, and check screenshots for private content first.
+        For a security problem, use "Report a vulnerability" on the Security tab instead of an issue.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Jumpmaster in Background mode
+        2. Say "..."
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Jumpmaster version
+      description: Settings > About, or `jumpmaster --version`
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version and Mac model
+      placeholder: macOS 15.2, MacBook Air M2
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How you installed it
+      options: [DMG, curl installer, Homebrew, From source]
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Provider and model
+      placeholder: OpenAI gpt-6-luna, Ollama qwen2.5vl:7b, Demo
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      options: [Dry-run, Background, Drive, Guide, Live, CLI or MCP]
+  - type: textarea
+    id: logs
+    attributes:
+      label: Output of `make doctor` or the brain log
+      description: Optional. ~/Library/Logs/Jumpmaster/brain.log has no screen images or audio, but read it before pasting.
+      render: text

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/moabbas7/jumpmaster/security/advisories/new
+    about: Please report vulnerabilities privately, not in a public issue.
+  - name: Questions and ideas
+    url: https://github.com/moabbas7/jumpmaster/discussions
+    about: Ask how to do something or share what you built.

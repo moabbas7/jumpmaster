@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://moabbas7.github.io/jumpmaster/sitemap.xml

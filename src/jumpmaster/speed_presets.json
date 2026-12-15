@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "benchmarked": false,
+  "note": "Settings > Models > Speed in the app. Fastest is the lightest planner model the code knows for a provider; Default is a stronger one where the code knows one. None of these pairs has been benchmarked yet (tested_models.json is empty), and the app says so. Both presets use the same safety checker.",
+  "decider": "openai:gpt-6-luna",
+  "planners": {
+    "openai": {"default": "gpt-6.1-terra", "fastest": "gpt-6-luna"},
+    "gemini": {"default": "gemini-3.8-flash", "fastest": "gemini-3.1-flash-lite"},
+    "openrouter": {"default": "google/gemini-3.1-flash-lite", "fastest": "google/gemini-3.1-flash-lite"},
+    "anthropic": {"default": "claude-haiku-5-5", "fastest": "claude-haiku-5-5"},
+    "deepseek": {"default": "deepseek-flash", "fastest": "deepseek-flash"},
+    "ollama": {"default": "qwen2.5vl:7b", "fastest": "qwen2.5vl:7b"}
+  }
+}

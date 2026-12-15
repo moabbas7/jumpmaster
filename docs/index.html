@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jumpmaster: the open-source alternative to OpenAI Skydive</title>
+<meta name="description" content="Jumpmaster is a free, open-source (MIT) alternative to OpenAI Skydive for macOS. Talk to your Mac; it sees the screen and acts in your apps, with any model.">
+<link rel="canonical" href="https://moabbas7.github.io/jumpmaster/">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Jumpmaster">
+<meta property="og:title" content="Jumpmaster: the open-source alternative to OpenAI Skydive">
+<meta property="og:description" content="Jumpmaster is a free, open-source (MIT) alternative to OpenAI Skydive for macOS. Talk to your Mac; it sees the screen and acts in your apps, with any model.">
+<meta property="og:url" content="https://moabbas7.github.io/jumpmaster/">
+<meta property="og:image" content="https://moabbas7.github.io/jumpmaster/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Jumpmaster: a cursor arrow hanging under an open parachute canopy. You call the jump. It flies.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Jumpmaster: the open-source alternative to OpenAI Skydive">
+<meta name="twitter:description" content="Jumpmaster is a free, open-source (MIT) alternative to OpenAI Skydive for macOS. Talk to your Mac; it sees the screen and acts in your apps, with any model.">
+<meta name="twitter:image" content="https://moabbas7.github.io/jumpmaster/og.png">
+<meta name="theme-color" content="#172630">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://moabbas7.github.io/jumpmaster/#app",
+      "name": "Jumpmaster",
+      "description": "Open-source voice and screen agent for macOS. You talk or type, it sees the screen and clicks, types and scrolls in your apps, with the model you choose.",
+      "url": "https://moabbas7.github.io/jumpmaster/",
+      "sameAs": [
+        "https://github.com/moabbas7/jumpmaster"
+      ],
+      "downloadUrl": "https://github.com/moabbas7/jumpmaster/releases/latest/download/Jumpmaster-macOS.dmg",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "macOS 14 or later (Apple silicon)",
+      "license": "https://opensource.org/licenses/MIT",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "author": {
+        "@type": "Person",
+        "name": "Mir Abbas",
+        "url": "https://github.com/moabbas7"
+      },
+      "image": "https://moabbas7.github.io/jumpmaster/assets/jumpmaster-icon.png",
+      "dateModified": "2026-12-15"
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://moabbas7.github.io/jumpmaster/#site",
+      "name": "Jumpmaster",
+      "url": "https://moabbas7.github.io/jumpmaster/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="Jumpmaster home">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="assets/jumpmaster-logo-dark.png">
+        <img src="assets/jumpmaster-logo-light.png" alt="Jumpmaster" width="144" height="36">
+      </picture>
+    </a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#how-it-works">How it works</a></li>
+        <li><a href="jumpmaster-vs-openai-skydive/">vs Skydive</a></li>
+        <li><a href="what-leaves-your-computer/">Privacy</a></li>
+        <li><a href="https://github.com/moabbas7/jumpmaster">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero">
+  <div class="wrap">
+    <p class="kicker">You call the jump. It flies.</p>
+    <h1>The open-source alternative to OpenAI Skydive</h1>
+    <p class="lede">Talk to your Mac. Jumpmaster sees the screen and clicks, types and scrolls in your apps, with any model you choose.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="https://github.com/moabbas7/jumpmaster/releases/latest/download/Jumpmaster-macOS.dmg">Download DMG</a>
+      <a class="btn btn-secondary" href="https://github.com/moabbas7/jumpmaster">Star on GitHub</a>
+    </div>
+    <p class="hero-note">macOS 14 or later, Apple silicon. Free, MIT licensed.</p>
+    <div class="hero-media">
+      <img src="assets/jumpmaster-demo.gif" alt="Jumpmaster drawing on a small test app: a numbered step on the search field, a box around the Search button, a label, a circle around one result, an arrow to the Send button, and a written answer card." width="840" height="525">
+    </div>
+  </div>
+</section>
+
+<section class="block wrap" aria-labelledby="install">
+  <h2 id="install">Install</h2>
+  <p>Jumpmaster runs on macOS 14 or later. The download is built for Apple silicon.</p>
+
+  <h3>Download</h3>
+  <p><a href="https://github.com/moabbas7/jumpmaster/releases/latest/download/Jumpmaster-macOS.dmg">Download Jumpmaster-macOS.dmg</a>, open it and drag Jumpmaster to Applications.</p>
+  <div class="note">
+    <p><strong>First open.</strong> Jumpmaster is not notarized by Apple yet, so macOS blocks the first open. Open the app once, then go to <strong>System Settings &gt; Privacy &amp; Security</strong> and click <strong>Open Anyway</strong>. Once is enough.</p>
+  </div>
+
+  <h3>One line in Terminal</h3>
+<pre><code>curl -fsSL https://moabbas7.github.io/jumpmaster/install.sh | sh</code></pre>
+  <p>The installer checks the download's SHA-256 against the release's <code>SHA256SUMS</code> before installing. If the checksum is missing or does not match, it stops before anything is mounted or installed. It never uses sudo. You can <a href="install.sh">read the install script</a> first.</p>
+
+  <h3>Homebrew</h3>
+<pre><code>brew install --cask moabbas7/jumpmaster/jumpmaster</code></pre>
+
+  <h3>From source</h3>
+<pre><code>git clone https://github.com/moabbas7/jumpmaster &amp;&amp; cd jumpmaster &amp;&amp; make app</code></pre>
+  <p>Building needs the Command Line Tools (<code>xcode-select --install</code>) and Python 3.11 or later, or <a href="https://docs.astral.sh/uv/">uv</a>. Xcode is not needed. Then run <code>open app/build/Jumpmaster.app</code>.</p>
+  <p>Onboarding asks for the macOS permissions it needs, lets you pick a model and paste its key (saved in your login Keychain), tells you what it will send and to whom, then runs a dry run that shows where it would act and clicks nothing. No key yet? Pick <strong>Demo</strong>, a scripted model that needs no key and no network.</p>
+</section>
+
+<section class="band" aria-labelledby="features">
+  <div class="wrap wide">
+    <h2 id="features">Features</h2>
+    <ul class="cards three">
+      <li><h3>Talk or type</h3><p>Hold the talk shortcut (<kbd>Control</kbd> <kbd>Space</kbd> by default) and speak, or type in the menu-bar popover. Switch whenever you like.</p></li>
+      <li><h3>Four modes</h3><p>Dry-run shows what it would do and posts nothing. Background acts inside an app while your pointer stays put. Drive uses the real mouse and keyboard. Guide explains and points, and never acts.</p></li>
+      <li><h3>Any model</h3><p>OpenAI, Anthropic, Google Gemini, OpenRouter, a local model through Ollama, LM Studio or vLLM, any OpenAI-compatible server, or your ChatGPT plan through the Codex CLI.</p></li>
+      <li><h3>Draws on your screen</h3><p>In Guide mode it can circle, highlight, draw an arrow and label things. Ask it to change the overlay colours, such as "make the overlay text white on dark blue". The choice is saved in Settings and checked for readable contrast.</p></li>
+      <li><h3>Pointer speed</h3><p>Slow, Normal or Fast in Settings, or by voice: "move slower".</p></li>
+      <li><h3>Start and stop your way</h3><p>Menu bar, a shortcut, or the Dock (Settings &gt; Startup &gt; Show in Dock). The open shortcut and the Dock icon start a session, or stop the task that is running.</p></li>
+      <li><h3>Speed presets</h3><p>Settings has Speed: Default or Fastest for each provider, and shows which planner and decision models each one uses. Presets are labelled "not benchmarked" until they have been tested.</p></li>
+      <li><h3>Instant commands</h3><p>"Scroll down", "next tab", "press cmd+t", "open Safari" and similar requests run without a model call, through the same safety gate.</p></li>
+      <li><h3>Voice that can stay local</h3><p>Pick a speech model that runs on your Mac in Settings &gt; Voice and your audio never leaves it.</p></li>
+      <li><h3>Works with other agents</h3><p>An MCP server lets Claude Code, Codex and Cursor watch the screen, start tasks and send commands through the same safety gate.</p></li>
+      <li><h3>Your history, your call</h3><p>Action logs and history stay on your Mac. Settings &gt; Privacy has a switch to stop keeping history and a Delete history button.</p></li>
+      <li><h3>Signed updates</h3><p>Update manifests are signed with the project's own Ed25519 key. The app refuses anything else.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="block wrap wide" aria-labelledby="how-it-works">
+  <h2 id="how-it-works">How it works</h2>
+  <div class="flow">
+    <figure>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 520" width="400" height="520" role="img" aria-labelledby="flow-title flow-desc">
+  <title id="flow-title">How Jumpmaster works</title>
+  <desc id="flow-desc">You give an instruction by voice or text. The screen is sent as change-gated, timestamped frames. Both go to the planner model, which writes one command per line. Each line passes the safety gate, which allows it, asks you to confirm it, or denies it, in code on your Mac. Allowed lines go to the executor, which clicks, types and scrolls; your input always wins. The screen then changes and new frames flow back to the planner.</desc>
+  <defs>
+    <marker id="flow-head" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="d-head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+  <rect class="d-box" x="10" y="10" width="170" height="88" rx="12"/>
+  <text class="d-t" x="95" y="46" text-anchor="middle">You</text>
+  <text class="d-s" x="95" y="70" text-anchor="middle">voice or text</text>
+  <rect class="d-box" x="200" y="10" width="170" height="88" rx="12"/>
+  <text class="d-t" x="285" y="40" text-anchor="middle">Screen</text>
+  <text class="d-s" x="285" y="62" text-anchor="middle">change-gated,</text>
+  <text class="d-s" x="285" y="80" text-anchor="middle">timestamped frames</text>
+  <path class="d-line" d="M95 98V136" marker-end="url(#flow-head)"/>
+  <path class="d-line" d="M270 98V136" marker-end="url(#flow-head)"/>
+  <rect class="d-box" x="40" y="140" width="290" height="76" rx="12"/>
+  <text class="d-t" x="185" y="172" text-anchor="middle">Planner model</text>
+  <text class="d-s" x="185" y="196" text-anchor="middle">one command per line</text>
+  <path class="d-line" d="M185 216V254" marker-end="url(#flow-head)"/>
+  <rect class="d-box d-gate" x="40" y="258" width="290" height="76" rx="12"/>
+  <text class="d-t" x="185" y="290" text-anchor="middle">Safety gate</text>
+  <text class="d-s" x="185" y="314" text-anchor="middle">allow / confirm / deny, in code</text>
+  <path class="d-line" d="M185 334V372" marker-end="url(#flow-head)"/>
+  <rect class="d-box" x="40" y="376" width="290" height="96" rx="12"/>
+  <text class="d-t" x="185" y="408" text-anchor="middle">Executor</text>
+  <text class="d-s" x="185" y="432" text-anchor="middle">clicks, types, scrolls</text>
+  <text class="d-s" x="185" y="452" text-anchor="middle">your input always wins</text>
+  <path class="d-line" d="M330 424H352V104" marker-end="url(#flow-head)"/>
+  <text class="d-s" x="374" y="270" text-anchor="middle" transform="rotate(-90 374 270)">new frames, back to Screen</text>
+</svg>
+      <figcaption>The loop: instruction and frames in, checked commands out, new frames back.</figcaption>
+    </figure>
+    <div>
+      <ol>
+        <li><strong>You say or type what you want.</strong> Speech is turned into text by the speech-to-text option you chose, which can be a model on your Mac.</li>
+        <li><strong>Jumpmaster watches the screen as frames, not video.</strong> It sends a stream of change-gated, timestamped frames: a frame is sent when the screen changes, downscaled and stamped with its time, so the model has a sense of time passing.</li>
+        <li><strong>The planner model writes one command per line</strong>, such as <code>click</code>, <code>type</code>, <code>press</code> or <code>scroll</code>. Each line is handled as soon as it is complete, without waiting for the whole reply.</li>
+        <li><strong>Every line passes the safety gate.</strong> The gate is code on your Mac, not a request to the model. It allows the command, asks you to confirm it, or denies it.</li>
+        <li><strong>The executor acts.</strong> It clicks, types and scrolls in your apps. Your input always wins: press <kbd>Esc</kbd> twice to stop everything.</li>
+        <li><strong>The screen changes</strong>, new frames go back to the planner, and the loop continues until the task is done.</li>
+      </ol>
+      <p class="muted">A small, fast decision model answers bounded questions along the way: was that speech meant for me, is this step done, is this action risky. It can be set to offline rules that send nothing.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="safety">
+  <div class="wrap">
+    <h2 id="safety">Safety</h2>
+    <ul>
+      <li><strong>A gate in code.</strong> Every command is allowed, held for your confirmation, or denied before it runs. Dangerous shell text is denied outright.</li>
+      <li><strong>It asks before what you cannot undo.</strong> Sending a message or email, deleting, paying and entering credentials pause and show a countdown with Cancel and Now; if you do not answer, it does not do it. Everything else runs without a prompt. You can turn confirmations off in Settings; the deny rules still apply.</li>
+      <li><strong>Esc twice stops everything.</strong> Press it twice within one second in any mode. Held keys and buttons are released. The Stop button and the open shortcut stop a running task too.</li>
+      <li><strong>Your input wins.</strong> In Drive and Dry-run, moving the mouse or typing stops the agent. In Background mode your pointer never moves, so you keep working while it acts.</li>
+      <li><strong>Dry-run first.</strong> Onboarding ends with a dry run, and the command line stays in dry-run unless you pass <code>--live</code>. Drive mode needs its own opt-in in Settings.</li>
+      <li><strong>Passwords stay out.</strong> Values of password and secure fields are never read or sent.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="block wrap" aria-labelledby="privacy">
+  <h2 id="privacy">Privacy</h2>
+  <ul>
+    <li>Screen frames, and audio if you use cloud speech, go only to the model provider you chose, directly from your Mac.</li>
+    <li>With a local model (Ollama, LM Studio, vLLM) nothing leaves the machine.</li>
+    <li>No screen images, video or microphone audio are written to disk in normal use.</li>
+    <li>Transcripts, action logs, history and memory stay on your Mac. You can turn action logs off and delete history in Settings.</li>
+    <li>No telemetry, no analytics, no accounts. API keys live in the macOS Keychain.</li>
+  </ul>
+  <p>The full list, per kind of data and per provider: <a href="what-leaves-your-computer/">what leaves your computer</a>.</p>
+</section>
+
+<section class="band" aria-labelledby="faq">
+  <div class="wrap">
+    <h2 id="faq">FAQ</h2>
+
+    <h3>Is it affiliated with OpenAI?</h3>
+    <p>No. Jumpmaster is an independent open-source project by Mir Abbas. It is not made, endorsed or supported by OpenAI. "OpenAI" and "Skydive" are named only to say what Jumpmaster is an alternative to.</p>
+
+    <h3>Does it record my screen?</h3>
+    <p>No. Frames are sent to the model you chose and are not written to disk in normal use. The one exception is the developer <code>bench</code> command, which saves frames for a benchmark and says so in its help. See <a href="what-leaves-your-computer/">what leaves your computer</a>.</p>
+
+    <h3>Which models can I use?</h3>
+    <p>OpenAI, Anthropic, Google Gemini and OpenRouter with your own API key; local models through Ollama, LM Studio or vLLM; any OpenAI-compatible server; or your ChatGPT plan through the Codex CLI you are signed in to. The Demo model is scripted and needs no key.</p>
+
+    <h3>Does it run on Windows or Linux?</h3>
+    <p>Not today. Jumpmaster is a macOS app. Experimental Windows and Linux clients exist in the repository for contributors, and both platforms are on the roadmap. See the pages for <a href="openai-skydive-alternative-windows/">Windows</a> and <a href="openai-skydive-alternative-linux/">Linux</a>.</p>
+
+    <h3>Is it free?</h3>
+    <p>Yes. Jumpmaster is MIT licensed and has no account or subscription. With a cloud model you pay that provider for your own usage. A local model or the Demo model costs nothing.</p>
+
+    <h3>How do updates work?</h3>
+    <p>Jumpmaster checks only when you choose Check for Updates, or once a day if you turn that on. A check is one unauthenticated request to GitHub's releases API. The update manifest must be signed with the project's own Ed25519 key, and the app refuses anything else. Nothing downloads without your OK.</p>
+
+    <h3>Why do I have to click "Open Anyway"?</h3>
+    <p>The download is not notarized by Apple yet, so macOS cannot check it and blocks the first open. Opening it once and clicking Open Anyway in System Settings &gt; Privacy &amp; Security tells macOS you trust it. A notarized build is on the roadmap. If you prefer, build it from source or use the one-line installer, which checks the SHA-256 first.</p>
+
+    <h3>Do I need an API key to try it?</h3>
+    <p>No. Pick Demo in onboarding for a scripted dry run with no key and no network.</p>
+  </div>
+</section>
+
+<section class="block wrap" aria-labelledby="more">
+  <h2 id="more">Comparisons and guides</h2>
+  <ul class="links">
+    <li><a href="jumpmaster-vs-openai-skydive/">Jumpmaster vs OpenAI Skydive</a><br><span class="muted small">Side by side, with OpenAI's own page as the source for Skydive.</span></li>
+    <li><a href="jumpmaster-vs-opensky/">Jumpmaster vs Opensky</a><br><span class="muted small">Two open-source projects and when each fits.</span></li>
+    <li><a href="best-openai-skydive-alternatives/">OpenAI Skydive alternatives</a><br><span class="muted small">What each option is suited for.</span></li>
+    <li><a href="openai-skydive-alternative-windows/">Skydive alternatives on Windows</a> and <a href="openai-skydive-alternative-linux/">on Linux</a><br><span class="muted small">Jumpmaster is macOS only today; here is what that means.</span></li>
+    <li><a href="openai-skydive-alternative-france-eu/">Skydive alternatives in France and the EU</a><br><span class="muted small">Availability, and how to keep data on your Mac.</span></li>
+    <li><a href="what-leaves-your-computer/">What leaves your computer</a><br><span class="muted small">Frames, audio and accessibility text, per provider.</span></li>
+  </ul>
+  <p>Questions, bugs and ideas: <a href="https://github.com/moabbas7/jumpmaster/issues">open an issue on GitHub</a>.</p>
+
+  <div class="cta">
+    <p>Jumpmaster is free and open source under the MIT licence.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="https://github.com/moabbas7/jumpmaster/releases/latest/download/Jumpmaster-macOS.dmg">Download DMG</a>
+      <a class="btn btn-secondary" href="https://github.com/moabbas7/jumpmaster">Star on GitHub</a>
+    </div>
+  </div>
+
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <nav aria-label="Guides">
+      <ul>
+        <li><a href="jumpmaster-vs-openai-skydive/">Jumpmaster vs OpenAI Skydive</a></li>
+        <li><a href="jumpmaster-vs-opensky/">Jumpmaster vs Opensky</a></li>
+        <li><a href="best-openai-skydive-alternatives/">OpenAI Skydive alternatives</a></li>
+        <li><a href="openai-skydive-alternative-windows/">Windows</a></li>
+        <li><a href="openai-skydive-alternative-linux/">Linux</a></li>
+        <li><a href="openai-skydive-alternative-france-eu/">France and the EU</a></li>
+        <li><a href="what-leaves-your-computer/">What leaves your computer</a></li>
+      </ul>
+    </nav>
+    <div class="legal">
+      <p>MIT · Not affiliated with OpenAI</p>
+      <ul>
+        <li><a href="https://github.com/moabbas7/jumpmaster">GitHub</a></li>
+        <li><a href="llms.txt">llms.txt</a></li>
+        <li><a href="sitemap.xml">Sitemap</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

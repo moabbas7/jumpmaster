@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenAI Skydive alternative for Windows · Jumpmaster</title>
+<meta name="description" content="Jumpmaster is macOS only today. Experimental Windows client code is in the repository for contributors, and Windows is on the roadmap. Here is what runs on Windows now.">
+<link rel="canonical" href="https://moabbas7.github.io/jumpmaster/openai-skydive-alternative-windows/">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Jumpmaster">
+<meta property="og:title" content="OpenAI Skydive alternative for Windows">
+<meta property="og:description" content="Jumpmaster is macOS only today. Experimental Windows client code is in the repository for contributors, and Windows is on the roadmap. Here is what runs on Windows now.">
+<meta property="og:url" content="https://moabbas7.github.io/jumpmaster/openai-skydive-alternative-windows/">
+<meta property="og:image" content="https://moabbas7.github.io/jumpmaster/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Jumpmaster: a cursor arrow hanging under an open parachute canopy. You call the jump. It flies.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="OpenAI Skydive alternative for Windows">
+<meta name="twitter:description" content="Jumpmaster is macOS only today. Experimental Windows client code is in the repository for contributors, and Windows is on the roadmap. Here is what runs on Windows now.">
+<meta name="twitter:image" content="https://moabbas7.github.io/jumpmaster/og.png">
+<meta name="theme-color" content="#172630">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "OpenAI Skydive alternative for Windows",
+  "description": "Jumpmaster is macOS only today. Experimental Windows client code is in the repository for contributors, and Windows is on the roadmap. Here is what runs on Windows now.",
+  "url": "https://moabbas7.github.io/jumpmaster/openai-skydive-alternative-windows/",
+  "inLanguage": "en",
+  "dateModified": "2026-12-15",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Jumpmaster",
+    "url": "https://moabbas7.github.io/jumpmaster/"
+  },
+  "about": {
+    "@type": "SoftwareApplication",
+    "name": "Jumpmaster",
+    "url": "https://moabbas7.github.io/jumpmaster/"
+  }
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="Jumpmaster home">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="../assets/jumpmaster-logo-dark.png">
+        <img src="../assets/jumpmaster-logo-light.png" alt="Jumpmaster" width="144" height="36">
+      </picture>
+    </a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="../#how-it-works">How it works</a></li>
+        <li><a href="../jumpmaster-vs-openai-skydive/">vs Skydive</a></li>
+        <li><a href="../what-leaves-your-computer/">Privacy</a></li>
+        <li><a href="https://github.com/moabbas7/jumpmaster">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<article class="wrap page-head">
+  <h1>OpenAI Skydive alternative for Windows</h1>
+  <p class="dateline">Updated 15 December 2026.</p>
+
+  <div class="summary">
+    <p><strong>Jumpmaster does not run on Windows today.</strong> It is a macOS app. An experimental Windows client exists in the repository for contributors, and Windows is on the roadmap, but there is no Windows download.</p>
+  </div>
+  <p>OpenAI's page says Skydive is available in the ChatGPT desktop app for macOS, with Windows "soon".</p>
+  <p class="muted small">Everything this page says about OpenAI Skydive comes from <a href="https://openai.com/index/meet-skydive/">OpenAI's Skydive announcement</a> (page dated December 14, 2026), read on 15 December 2026. Where that page does not cover something, this page says so instead of guessing. Jumpmaster is not affiliated with OpenAI.</p>
+
+  <h2>What you can use on Windows today</h2>
+  <div class="table" role="region" aria-label="Options on Windows" tabindex="0">
+    <table class="compare">
+      <thead><tr><th scope="col"></th><th scope="col">On Windows today</th><th scope="col">What it is</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Opensky</th><td>Ships a download</td><td>Open-source (MIT) Skydive alternative. <a href="https://github.com/saadkamal/opensky">Check its repository</a> for current details</td></tr>
+        <tr><th scope="row">A computer-use API</th><td>You build it</td><td>A building block for developers who write their own agent</td></tr>
+        <tr><th scope="row">OpenAI Skydive</th><td>"Soon", per OpenAI</td><td>Part of the ChatGPT desktop app</td></tr>
+        <tr><th scope="row">Jumpmaster</th><td>No download. Experimental client for contributors</td><td>Open-source (MIT) agent for macOS 14 or later</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>The experimental Windows client</h2>
+  <p>The Windows client is written in Rust. It lives in the <a href="https://github.com/moabbas7/jumpmaster/tree/main/clients"><code>clients/</code> folder of the repository</a>, shares the same brain and safety gate as the Mac app, and is meant for people who want to help build it. It is not packaged, not published and not supported for everyday use.</p>
+  <p>If you want to help, start with <a href="https://github.com/moabbas7/jumpmaster/blob/main/clients/README.md">the clients README</a> and <a href="https://github.com/moabbas7/jumpmaster/blob/main/CONTRIBUTING.md">the contributing guide</a>, or <a href="https://github.com/moabbas7/jumpmaster/issues">open an issue</a>.</p>
+
+  <h2>If you also use a Mac</h2>
+  <p>On macOS 14 or later, Jumpmaster works today: <a href="../#install">install it</a>, or read <a href="../jumpmaster-vs-openai-skydive/">how it compares with OpenAI Skydive</a> and <a href="../jumpmaster-vs-opensky/">with Opensky</a>.</p>
+
+  <h2>FAQ</h2>
+  <h3>Does Jumpmaster run on Windows?</h3>
+  <p>Not today. There is experimental client code for contributors and it is on the roadmap. There is no release date.</p>
+  <h3>Is there an open-source Skydive alternative for Windows?</h3>
+  <p>Opensky ships a Windows download. We do not maintain it; check its repository for current details.</p>
+  <h3>Can I follow progress?</h3>
+  <p>Yes. Watch the <a href="https://github.com/moabbas7/jumpmaster">repository on GitHub</a> and its <a href="https://github.com/moabbas7/jumpmaster#roadmap">roadmap</a>.</p>
+  <p>More options: <a href="../best-openai-skydive-alternatives/">OpenAI Skydive alternatives</a>.</p>
+
+  <div class="cta">
+    <p>Jumpmaster is free and open source under the MIT licence.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="https://github.com/moabbas7/jumpmaster/releases/latest/download/Jumpmaster-macOS.dmg">Download DMG</a>
+      <a class="btn btn-secondary" href="https://github.com/moabbas7/jumpmaster">Star on GitHub</a>
+    </div>
+  </div>
+
+
+</article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <nav aria-label="Guides">
+      <ul>
+        <li><a href="../jumpmaster-vs-openai-skydive/">Jumpmaster vs OpenAI Skydive</a></li>
+        <li><a href="../jumpmaster-vs-opensky/">Jumpmaster vs Opensky</a></li>
+        <li><a href="../best-openai-skydive-alternatives/">OpenAI Skydive alternatives</a></li>
+        <li><a href="../openai-skydive-alternative-windows/" aria-current="page">Windows</a></li>
+        <li><a href="../openai-skydive-alternative-linux/">Linux</a></li>
+        <li><a href="../openai-skydive-alternative-france-eu/">France and the EU</a></li>
+        <li><a href="../what-leaves-your-computer/">What leaves your computer</a></li>
+      </ul>
+    </nav>
+    <div class="legal">
+      <p>MIT · Not affiliated with OpenAI</p>
+      <ul>
+        <li><a href="https://github.com/moabbas7/jumpmaster">GitHub</a></li>
+        <li><a href="../llms.txt">llms.txt</a></li>
+        <li><a href="../sitemap.xml">Sitemap</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
