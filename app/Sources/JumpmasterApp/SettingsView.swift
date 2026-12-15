@@ -625,7 +625,7 @@ struct SettingsView: View {
                     DropMark(size: 36)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Jumpmaster").font(T.title)
-                        Text("You call the jump. It flies.").font(T.callout).foregroundStyle(P.ink2)
+                        Text("The best open-source alternative to OpenAI Skydive. Just talk, and it does it.").font(T.callout).foregroundStyle(P.ink2)
                     }
                 }
                 LabeledContent("Version") { Text(Jumpmaster.version).font(T.mono).textSelection(.enabled) }

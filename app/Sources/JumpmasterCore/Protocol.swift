@@ -637,7 +637,7 @@ public struct ErrorEvent: Codable, Equatable, Sendable {
 }
 
 public enum Jumpmaster {
-    public static let version = "0.1.0"
+    public static let version = "0.1.1"
     public static let clientName = "Jumpmaster.app/0.1"
     /// Value put in kCGEventSourceUserData on every event Jumpmaster posts, so the
     /// listen-only tap can tell agent input from user input. Same as the Python core.

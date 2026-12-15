@@ -1,6 +1,7 @@
 """No colour from the project this one started from, or from Jumpmaster's
 earlier palettes, is left anywhere in the repository; and the files that
-draw the brand use only the Jumpmaster palette.
+draw the brand use only the Jumpmaster palette (with one danger red, for
+errors, failed states and the confirmation pause).
 
 The banned values are kept as hashes, so this file does not contain them.
 They are every colour in the original stylesheet and theme file (hex and
@@ -26,6 +27,8 @@ PALETTE = {
     "8fc1e3": "light blue",
     "f7f9fb": "light background",
     "ffffff": "white",
+    "b42318": "danger (errors, failed states, the confirmation pause)",
+    "f97066": "danger on dark",
 }
 
 BANNED = frozenset(

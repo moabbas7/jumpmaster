@@ -23,7 +23,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("status")
     p.add_argument("--name", default="jumpmaster-fixture")
-    p.add_argument("--color", default="#31708e")
+    p.add_argument("--color", default="#2050c0")
     p.add_argument("--at", nargs=2, type=int, default=[100, 100])
     a = p.parse_args()
 

@@ -1,6 +1,6 @@
 # Jumpmaster
 
-> Jumpmaster is a free, open-source (MIT) voice and screen agent for macOS, and an alternative to OpenAI Skydive. You talk or type; it sees the screen and clicks, types and scrolls in your apps, with the model you choose: OpenAI, Anthropic, Google Gemini, OpenRouter, a local model (Ollama, LM Studio, vLLM) or any OpenAI-compatible server. Tagline: "You call the jump. It flies." Not affiliated with OpenAI.
+> Jumpmaster is a free, open-source (MIT) voice and screen agent for macOS, and an alternative to OpenAI Skydive. You talk or type; it sees the screen and clicks, types and scrolls in your apps, with the model you choose: OpenAI, Anthropic, Google Gemini, OpenRouter, a local model (Ollama, LM Studio, vLLM) or any OpenAI-compatible server. Tagline: "The best open-source alternative to OpenAI Skydive. Just talk, and it does it." Not affiliated with OpenAI.
 
 Repository: https://github.com/moabbas7/jumpmaster
 Website: https://moabbas7.github.io/jumpmaster/

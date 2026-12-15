@@ -22,7 +22,10 @@ public enum Theme {
         public static let hold = dynamic(Brand.sage, Brand.sageOnDark)
         /// Sage as small text: ink at 12% over it on light, so it passes AA on the light background too.
         public static let holdText = dynamic(Brand.mix(Brand.sage, Brand.ink, 0.12), Brand.sageOnDark)
-        public static let cutaway = dynamic(Brand.ink, Brand.paper)
+        /// Errors and failed states. Nothing else uses it.
+        public static let cutaway = dynamic(Brand.danger, Brand.dangerOnDark)
+        /// The confirmation pause before a send, delete, payment or credential step: the same red.
+        public static let confirm = cutaway
         public static let landed = dynamic(Brand.primary, Brand.lightBlue)
         public static let ink = dynamic(Brand.ink, Brand.paper)
         public static let ink2 = dynamic(Brand.ink, Brand.paper, la: 0.78, da: 0.8)
@@ -43,7 +46,8 @@ public enum Theme {
     /// One flat fill for the Drop per state.
     public static func fill(for s: BuddyState) -> Color {
         switch s {
-        case .waiting, .paused: return Palette.hold
+        case .waiting: return Palette.confirm
+        case .paused: return Palette.hold
         case .error: return Palette.cutaway
         default: return Palette.canopy
         }
@@ -146,7 +150,8 @@ public enum BuddyState: String, CaseIterable, Sendable {
 
     public var dot: Color {
         switch self {
-        case .waiting, .paused: return Theme.Palette.hold
+        case .waiting: return Theme.Palette.confirm
+        case .paused: return Theme.Palette.hold
         case .error: return Theme.Palette.cutaway
         case .done: return Theme.Palette.landed
         default: return Theme.Palette.canopy

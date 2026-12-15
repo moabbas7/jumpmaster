@@ -19,6 +19,10 @@ public enum Brand {
     /// Page background on light; text on dark.
     public static let paper: UInt32 = 0xF7F9FB
     public static let white: UInt32 = 0xFFFFFF
+    /// Danger: errors, failed states and the confirmation pause only (white text on it).
+    public static let danger: UInt32 = 0xB42318
+    /// Danger on dark (ink text on it).
+    public static let dangerOnDark: UInt32 = 0xF97066
 
     /// `top` at `alpha` over `base`, as one solid colour.
     public static func mix(_ base: UInt32, _ top: UInt32, _ alpha: Double) -> UInt32 {

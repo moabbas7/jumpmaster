@@ -161,8 +161,9 @@ struct OnboardingView: View {
                     .obControl(primaryTitle, hint: "Starts setup: six short steps. Return also does this.")
                     .padding(.top, 28)
                 Spacer(minLength: 0)
-                Text("You call the jump. It flies. Six short steps; change anything later in Settings.")
+                Text("The best open-source alternative to OpenAI Skydive. Just talk, and it does it. Six short steps; change anything later in Settings.")
                     .font(.system(.callout, weight: .medium)).foregroundStyle(OB.heroInk)
+                    .multilineTextAlignment(.center)
                     .padding(.bottom, 26)
             }
             .padding(.horizontal, 48)

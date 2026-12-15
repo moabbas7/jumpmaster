@@ -71,8 +71,8 @@ start_fixture() { # status name color x y
   exit 1
 }
 
-start_fixture "$SCRATCH/target.json" jumpmaster-fixture '#31708e' 100 100
-start_fixture "$SCRATCH/other.json" jumpmaster-other '#687864' 300 200
+start_fixture "$SCRATCH/target.json" jumpmaster-fixture '#2050c0' 100 100
+start_fixture "$SCRATCH/other.json" jumpmaster-other '#e02020' 300 200
 sleep 0.5
 
 export JUMPMASTER_LINUX_E2E=1

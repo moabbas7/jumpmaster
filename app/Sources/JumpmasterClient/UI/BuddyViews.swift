@@ -62,7 +62,8 @@ public struct BuddyView: View {
 
     var glow: (Color, CGFloat, CGFloat) {
         switch state {
-        case .waiting, .paused: return (Theme.Palette.hold.opacity(0.45), 7, 4)
+        case .waiting: return (Theme.Palette.confirm.opacity(0.45), 7, 4)
+        case .paused: return (Theme.Palette.hold.opacity(0.45), 7, 4)
         case .error: return (Theme.Palette.cutaway.opacity(0.4), 6, 4)
         case .working: return (Theme.Palette.canopy.opacity(0.55), 10, 6)
         default: return (Theme.Palette.canopy.opacity(0.40), 6, 4)
@@ -221,9 +222,9 @@ public struct ConfirmPill: View {
         let secs = Int(remaining.rounded(.up))
         HStack(spacing: 8) {
             ZStack {
-                Circle().stroke(hovering ? Theme.Palette.hold.opacity(0.2) : Theme.Overlay.ink.opacity(0.12), lineWidth: 2.2)
+                Circle().stroke(hovering ? Theme.Palette.confirm.opacity(0.2) : Theme.Overlay.ink.opacity(0.12), lineWidth: 2.2)
                 Circle().trim(from: 0, to: total > 0 ? remaining / total : 0)
-                    .stroke(Theme.Palette.hold, style: StrokeStyle(lineWidth: 2.2, lineCap: .round))
+                    .stroke(Theme.Palette.confirm, style: StrokeStyle(lineWidth: 2.2, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                 Text("\(secs)").font(Theme.Typography.monoStrong).foregroundStyle(Theme.Overlay.ink)
             }
