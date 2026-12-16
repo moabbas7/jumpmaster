@@ -1,8 +1,9 @@
+import ApplicationServices
 import CoreGraphics
 import Foundation
 import JumpmasterCore
 
-/// Listen-only CGEventTap: tells the session when the user touches the mouse
+/// A CGEventTap that only watches: tells the session when the user touches the mouse
 /// or keyboard (stop, NACK) and when Esc is pressed twice (stop everything).
 /// It never modifies or blocks events. Events Jumpmaster posts carry
 /// `Jumpmaster.eventTag` and are ignored.
@@ -78,18 +79,36 @@ public final class UserInputTap {
             }
             return Unmanaged.passUnretained(event)
         }
-        guard let t = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .headInsertEventTap, options: .listenOnly,
-                                        eventsOfInterest: Self.mask, callback: cb, userInfo: ref)
-        else {
-            error = "cannot create the input tap (grant Accessibility or Input Monitoring)"
-            return false
+        // A tap macOS created but left disabled hears nothing, so each kind is
+        // checked after it is enabled; the first one that is really on is kept.
+        let plans = StopTapPlan.order(inputMonitoring: CGPreflightListenEventAccess(), accessibility: AXIsProcessTrusted())
+        for plan in plans {
+            guard let t = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .headInsertEventTap,
+                                            options: plan == .listenOnly ? .listenOnly : .defaultTap,
+                                            eventsOfInterest: Self.mask, callback: cb, userInfo: ref) else { continue }
+            let s = CFMachPortCreateRunLoopSource(nil, t, 0)
+            CFRunLoopAddSource(CFRunLoopGetMain(), s, .commonModes)
+            CGEvent.tapEnable(tap: t, enable: true)
+            if CGEvent.tapIsEnabled(tap: t) {
+                tap = t
+                source = s
+                error = nil
+                return true
+            }
+            CFRunLoopRemoveSource(CFRunLoopGetMain(), s, .commonModes)
+            CFMachPortInvalidate(t)
         }
-        tap = t
-        source = CFMachPortCreateRunLoopSource(nil, t, 0)
-        CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
-        CGEvent.tapEnable(tap: t, enable: true)
-        return true
+        error = "cannot hear the keyboard and mouse (grant Accessibility or Input Monitoring)"
+        return false
     }
+
+    /// Whether this tap can hear the keyboard. macOS strips key events from
+    /// a tap when the app has no Input Monitoring, so Esc never arrives
+    /// through it; the app then listens for Esc with a hot key instead.
+    public static var hearsKeys: Bool { CGPreflightListenEventAccess() }
+
+    /// Whether the tap is installed and macOS is really delivering events to it.
+    public var working: Bool { tap.map { CGEvent.tapIsEnabled(tap: $0) } ?? false }
 
     public func stop() {
         if let t = tap { CGEvent.tapEnable(tap: t, enable: false) }

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "jumpmaster"
-version = "0.1.2"
+version = "0.1.3"
 description = "Jumpmaster: open-source voice and screen computer-use agent for macOS that works with any model (experimental Windows and Linux clients)"
 readme = "README.md"
 license = { text = "MIT" }

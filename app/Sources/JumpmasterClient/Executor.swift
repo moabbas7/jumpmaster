@@ -88,7 +88,8 @@ public final class Executor {
             return []
         }
         let own = OwnWindows.snapshot()
-        return Self.clickStack(info, target: pid, own: self.ownPID, ownClickThrough: own.clickThrough, ownTakingClicks: own.takingClicks)
+        return Self.clickStack(info, target: pid, own: self.ownPID, ownClickThrough: own.clickThrough, ownTakingClicks: own.takingClicks,
+                               screens: Self.screenAreas())
     }
 
     /// The windows a HID click can land on, front to back, from
@@ -99,8 +100,15 @@ public final class Executor {
     /// they ignore mouse events (`ownClickThrough`, by window number), and
     /// the parts of those that still take clicks (`ownTakingClicks`, Quartz
     /// global points) go on top as blocking.
+    ///
+    /// The Dock is the exception: on current macOS its window covers the
+    /// whole screen, but only the Dock's own strip takes clicks. A Dock
+    /// window that fills a screen (`screens`, Quartz global points) counts
+    /// only where that screen's usable area ends (the strip the Dock and the
+    /// menu bar occupy); a smaller Dock window counts whole, as before.
     static func clickStack(_ info: [[String: Any]], target pid: pid_t, own: pid_t,
-                           ownClickThrough: Set<Int>, ownTakingClicks: [CGRect]) -> [StackedWindow] {
+                           ownClickThrough: Set<Int>, ownTakingClicks: [CGRect],
+                           screens: [(frame: CGRect, usable: CGRect)] = []) -> [StackedWindow] {
         var out = ownTakingClicks.map {
             StackedWindow(x: Double($0.minX), y: Double($0.minY), w: Double($0.width), h: Double($0.height), isTarget: false, owner: "Jumpmaster")
         }
@@ -108,12 +116,37 @@ public final class Executor {
             guard let b = w[kCGWindowBounds as String] as? [String: CGFloat] else { continue }
             if let a = (w[kCGWindowAlpha as String] as? NSNumber)?.doubleValue, a <= 0 { continue }
             let owner = (w[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value
+            let rect = CGRect(x: b["X"] ?? 0, y: b["Y"] ?? 0, width: b["Width"] ?? 0, height: b["Height"] ?? 0)
+            if (w[kCGWindowOwnerName as String] as? String) == "Dock",
+               let screen = screens.first(where: { $0.frame.insetBy(dx: -1, dy: -1).contains(rect) && rect.insetBy(dx: -1, dy: -1).contains($0.frame) }) {
+                out += Self.outside(screen.usable, of: screen.frame).map {
+                    StackedWindow(x: Double($0.minX), y: Double($0.minY), w: Double($0.width), h: Double($0.height), isTarget: false, owner: "Dock")
+                }
+                continue
+            }
             if owner == own, let n = (w[kCGWindowNumber as String] as? NSNumber)?.intValue, ownClickThrough.contains(n) { continue }
             out.append(StackedWindow(x: Double(b["X"] ?? 0), y: Double(b["Y"] ?? 0), w: Double(b["Width"] ?? 0), h: Double(b["Height"] ?? 0),
                                      isTarget: owner == pid && owner != own, owner: w[kCGWindowOwnerName as String] as? String))
         }
         return out
     }
+    /// The parts of `frame` that are not in `inner` (up to four strips).
+    static func outside(_ inner: CGRect, of frame: CGRect) -> [CGRect] {
+        let i = inner.intersection(frame)
+        guard !i.isNull, !i.isEmpty else { return [frame] }
+        return [CGRect(x: frame.minX, y: frame.minY, width: frame.width, height: i.minY - frame.minY),
+                CGRect(x: frame.minX, y: i.maxY, width: frame.width, height: frame.maxY - i.maxY),
+                CGRect(x: frame.minX, y: i.minY, width: i.minX - frame.minX, height: i.height),
+                CGRect(x: i.maxX, y: i.minY, width: frame.maxX - i.maxX, height: i.height)].filter { $0.width > 0.5 && $0.height > 0.5 }
+    }
+
+    /// Each screen's frame and usable area (without the Dock and menu bar), in Quartz global points.
+    static func screenAreas() -> [(frame: CGRect, usable: CGRect)] {
+        guard let primary = NSScreen.screens.first else { return [] }
+        let flip = { (r: CGRect) in CGRect(x: r.minX, y: primary.frame.maxY - r.maxY, width: r.width, height: r.height) }
+        return NSScreen.screens.map { (flip($0.frame), flip($0.visibleFrame)) }
+    }
+
     /// The `off_target_window` error line for the brain, plus a note for the
     /// user only. Another app's name never goes to the brain or a model: the
     /// error says just "blocked by another app's window", and the owner's name

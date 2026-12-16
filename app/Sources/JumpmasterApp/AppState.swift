@@ -328,6 +328,10 @@ final class AppState: ObservableObject {
     }
     /// "Pointer speed: Slow.": shown in the popover after a setting changed by voice or text.
     @Published var settingNote: SettingNote?
+    /// Why real input is refused: the safety stop cannot be heard. Cleared when a session connects.
+    @Published var stopNote: String?
+    /// Makes sure Esc can be heard without Input Monitoring (the app delegate's Esc hot key); true when it can.
+    var armEscStop: () -> Bool = { false }
     var reconnect = ReconnectPolicy()
     @Published var live = false
     @Published var liveDetail: String?
@@ -716,10 +720,16 @@ final class AppState: ObservableObject {
         }
         let s = ClientSession(config: cfg, overlay: overlay)
         s.inputAllowed = { PermissionGate.granted(.accessibility) }
+        s.requireStop = true
+        s.stopWorking = { [weak self, weak s] in
+            (s?.tapWorking ?? false) && (UserInputTap.hearsKeys || (self?.armEscStop() ?? false))
+        }
+        s.events.stopUnavailable = { [weak self] in self?.stopNote = "Esc twice cannot be heard right now, so Jumpmaster will not click or type. Turn on Accessibility for Jumpmaster in System Settings > Privacy & Security, then try again." }
         s.events.connected = { [weak self, weak s] created in
             guard let self, let s, self.session === s else { return }
             self.status = .connected
             self.reconnect.reset()
+            self.stopNote = nil
             self.brainSession = created.session
             self.brainReportsVoiceLocal = created.voice_local
             self.rememberedTaskIDs.removeAll()

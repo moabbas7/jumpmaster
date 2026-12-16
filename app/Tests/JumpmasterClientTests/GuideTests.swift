@@ -243,9 +243,14 @@ final class FakeSink: PCMSink {
 
     final class Box<T> { var value: T; init(_ v: T) { value = v } }
 
+    /// Counted in turns this test got, not seconds: the suites share the main
+    /// actor, and a wall-clock deadline can pass before the work gets a turn.
     func waitUntil(_ cond: () -> Bool, timeout: Double = 2) async {
-        let end = Date().addingTimeInterval(timeout)
-        while !cond() && Date() < end { try? await Task.sleep(nanoseconds: 10_000_000) }
+        var left = Int(timeout * 500)
+        while !cond() && left > 0 {
+            try? await Task.sleep(nanoseconds: 10_000_000)
+            left -= 1
+        }
     }
 
     @Test func cloudVoiceStreamsAndStartsOnTheFirstChunk() async throws {

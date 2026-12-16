@@ -100,3 +100,11 @@ private let icon = CGRect(x: 1100, y: 950, width: 28, height: 24)
     let back = CommandBox.clamped(origin: CGPoint(x: -5000, y: 9000), size: size, visibleFrame: screen)
     #expect(screen.contains(CGRect(origin: back, size: size)))
 }
+
+@Test func theStopTapUsesAKindThePermissionsAllow() {
+    // Accessibility alone (what the app asks for) must still give a working stop.
+    #expect(StopTapPlan.order(inputMonitoring: false, accessibility: true) == [.passThrough])
+    #expect(StopTapPlan.order(inputMonitoring: true, accessibility: false) == [.listenOnly])
+    #expect(StopTapPlan.order(inputMonitoring: true, accessibility: true) == [.listenOnly, .passThrough])
+    #expect(StopTapPlan.order(inputMonitoring: false, accessibility: false).isEmpty)
+}

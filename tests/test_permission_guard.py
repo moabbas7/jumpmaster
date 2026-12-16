@@ -102,3 +102,33 @@ def test_real_sessions_refuse_input_without_accessibility() -> None:
         assert line in code(SOURCES / rel), f"{rel} must set inputAllowed on the session it opens"
     session = code(SOURCES / "JumpmasterClient" / "ClientSession.swift")
     assert session.count("refusedForAccessibility(cmd, backend: backend)") == 2
+
+
+def test_the_safety_stop_must_really_be_on_before_the_app_acts() -> None:
+    # macOS can create an event tap and leave it disabled; then Esc twice does nothing.
+    tap = code(SOURCES / "JumpmasterClient" / "InputTap.swift")
+    start = tap[tap.index("public func start() -> Bool") : tap.index("public func stop()")]
+    assert "StopTapPlan.order(" in start and "CGEvent.tapIsEnabled(tap: t)" in start
+    assert start.index("CGEvent.tapEnable(tap: t, enable: true)") < start.index("CGEvent.tapIsEnabled(tap: t)")
+    assert "s.requireStop = true" in code(SOURCES / "JumpmasterApp" / "AppState.swift")
+    session = code(SOURCES / "JumpmasterClient" / "ClientSession.swift")
+    assert "if requireStop, !stopWorking()" in session
+
+
+def test_esc_twice_works_without_input_monitoring() -> None:
+    # Seen live: with Accessibility only, macOS strips key events from the tap, so Esc never arrived.
+    main = code(SOURCES / "JumpmasterApp" / "main.swift")
+    arm = main[main.index("func armEscStop() -> Bool") :][:700]
+    assert "UserInputTap.hearsKeys" in arm and "Keys.escapeKeyCode" in arm and "userPressedEscape()" in arm
+    assert "state.armEscStop = " in main and 'state == "active"' in main
+    app = code(SOURCES / "JumpmasterApp" / "AppState.swift")
+    assert "UserInputTap.hearsKeys || (self?.armEscStop() ?? false)" in app
+
+
+def test_capture_restarts_when_the_system_stops_the_stream() -> None:
+    # Seen live: macOS stopped the stream, nothing restarted it, and every later task failed for lack of frames.
+    session = code(SOURCES / "JumpmasterClient" / "ClientSession.swift")
+    assert 'e.hasPrefix("capture stopped"), let c, self.capturer === c' in session
+    restart = session[session.index("func captureStoppedBySystem()") :][:700]
+    assert "captureRetry.next()" in restart and "self.startCapture()" in restart
+    assert "captureRetry.reset()" in session[session.index("func sendFrame(") :][:300]

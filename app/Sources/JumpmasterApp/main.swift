@@ -66,6 +66,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     var windows: [String: NSWindow] = [:]
     var hotkey: Hotkey?
     var stopHotkey: Hotkey?
+    /// Esc as a global hot key, held only while a task or Live is running
+    /// and only when the input tap cannot hear the keyboard (no Input
+    /// Monitoring). It needs no permission, so Esc twice always works.
+    var escHotkey: Hotkey?
+    private var escObserver: AnyCancellable?
     var openHotkey: Hotkey?
     /// The command box as a floating window, when the menu-bar icon cannot hold the popover.
     var commandPanel: NSPanel?
@@ -107,6 +112,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         state.overlay.model.visible = state.showBuddy
         state.overlay.model.followPointer = state.followCursor
         state.overlay.show()
+        state.armEscStop = { [weak self] in self?.armEscStop() ?? false }
+        escObserver = state.$tasks.map { $0.contains { $0.state == "active" } }.combineLatest(state.$live)
+            .map { $0 || $1 }.removeDuplicates()
+            .sink { [weak self] running in
+                if running { _ = self?.armEscStop() } else { self?.escHotkey = nil }
+            }
         indicatorObserver = state.$status.combineLatest(state.$live, state.$captureMode, state.$privateApp)
             .combineLatest(state.$label, state.$listening)
             .sink { [weak self] _ in
@@ -242,6 +253,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         }
         commandPanel = p
         p.makeKeyAndOrderFront(nil)
+    }
+
+    /// True when Esc can be heard: through the tap, or through the hot key registered here.
+    func armEscStop() -> Bool {
+        if UserInputTap.hearsKeys { return true }
+        if escHotkey == nil {
+            let h = Hotkey(id: 9, keyCode: UInt32(Keys.escapeKeyCode), modifiers: 0,
+                           down: { [weak self] in self?.state.session?.userPressedEscape() }, up: {})
+            escHotkey = h.registered ? h : nil
+        }
+        return escHotkey != nil
     }
 
     /// Talk (hold), open the command box, and the optional extra stop

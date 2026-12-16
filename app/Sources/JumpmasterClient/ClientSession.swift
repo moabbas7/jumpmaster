@@ -88,6 +88,8 @@ public struct SessionEvents {
     public var prefs: (PrefsSet) -> String? = { _ in nil }
     /// A permission is missing; the app shows it and asks (never on the main thread).
     public var permission: (PermissionGate.Kind) -> Void = { _ in }
+    /// Input was refused because Esc twice cannot be heard.
+    public var stopUnavailable: () -> Void = {}
     public var error: (ErrorEvent) -> Void = { _ in }
     public var commandDone: (WireCommand, ExecOutcome) -> Void = { _, _ in }
     public var safety: (SafetyEvent, Bool) -> Void = { _, _ in }  // (event, finished)
@@ -149,14 +151,41 @@ public final class ClientSession {
     /// is refused instead of being reported as done. The app and the CLI set
     /// this to the real check; tests leave it open.
     public var inputAllowed: () -> Bool = { true }
+    /// The app sets this: real input is refused while Esc twice cannot be
+    /// heard (the safety tap is missing or macOS has it disabled).
+    public var requireStop = false
+    /// Whether Esc twice and takeover can be heard now. Tests replace it.
+    public lazy var stopWorking: () -> Bool = { [weak self] in (self?.tapWorking ?? false) && UserInputTap.hearsKeys }
+    /// The watching tap is installed and macOS is delivering events to it.
+    public var tapWorking: Bool { tap?.working ?? false }
+
+    /// Esc arrived by another road than the tap (the app's Esc hot key, used
+    /// when the tap cannot hear the keyboard). Counted like any user Esc:
+    /// once clears drawings and speech, twice within a second stops everything.
+    public func userPressedEscape() {
+        // An Esc this session is posting itself is not the user's.
+        if let line = inFlight?.line.lowercased(), line.contains("esc") { return }
+        tap?.handle(ObservedInput(kind: .keyDown, keyCode: Keys.escapeKeyCode, time: clock.now()))
+    }
+    public static let stopUnavailable = "stop_unavailable: Esc twice cannot be heard on this Mac right now, so nothing was clicked or typed"
     public static let accessibilityOff = "accessibility_off: Accessibility is off for Jumpmaster, so nothing was clicked or typed"
 
     /// True (and the command is finished as failed) when real input is wanted but not allowed.
     func refusedForAccessibility(_ cmd: WireCommand, backend: Executor) -> Bool {
-        guard backend === executor, !inputAllowed() else { return false }
-        finish(cmd, ExecOutcome(ok: false, error: Self.accessibilityOff, via: "none"))
-        events.permission(.accessibility)
-        return true
+        guard backend === executor else { return false }
+        if !inputAllowed() {
+            finish(cmd, ExecOutcome(ok: false, error: Self.accessibilityOff, via: "none"))
+            events.permission(.accessibility)
+            return true
+        }
+        if requireStop, !stopWorking() {
+            // Try once more: the permission may have been granted since the session started.
+            if tap?.start() == true { return false }
+            finish(cmd, ExecOutcome(ok: false, error: Self.stopUnavailable, via: "none"))
+            events.stopUnavailable()
+            return true
+        }
+        return false
     }
 
     var queue: [WireCommand] = []
@@ -262,6 +291,7 @@ public final class ClientSession {
                     return
                 }
                 events.log("input tap unavailable; user takeover detection is off")
+                if requireStop, config.mode != .dryRun, config.mode != .guide { events.stopUnavailable() }
             }
             tap = t
         } else {
@@ -327,10 +357,15 @@ public final class ClientSession {
             DispatchQueue.main.async { self?.sendFrame(f) }
         }
         c.onLog = { [weak self] m in DispatchQueue.main.async { self?.events.log(m) } }
-        c.onError = { [weak self] e in
+        c.onError = { [weak self, weak c] e in
             DispatchQueue.main.async {
-                self?.events.log(e)
-                if e.contains("target app exited") { self?.capturing = false }
+                guard let self else { return }
+                self.events.log(e)
+                if e.contains("target app exited") {
+                    self.capturing = false
+                } else if e.hasPrefix("capture stopped"), let c, self.capturer === c {
+                    self.captureStoppedBySystem()
+                }
             }
         }
         capturer = c
@@ -345,6 +380,25 @@ public final class ClientSession {
         }
         watchTargetApp()
     }
+
+    /// macOS ended the stream on its own (a display or window change, the
+    /// screen was locked). Without frames every later task fails, so capture
+    /// starts again: at once, then after short growing waits. A frame that
+    /// arrives resets the waits.
+    func captureStoppedBySystem() {
+        capturing = false
+        guard connection.isOpen, config.captureEnabled, let wait = captureRetry.next() else {
+            events.log("capture: not restarted")
+            return
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + wait) { [weak self] in
+            guard let self, self.connection.isOpen, !self.capturing else { return }
+            self.capturer?.stop()
+            self.events.log("capture: restarting after the system stopped it")
+            self.startCapture()
+        }
+    }
+    var captureRetry = ReconnectPolicy()
 
     /// Screen Recording was turned on: start capturing if this session wanted to.
     public func retryCapture() {
@@ -526,6 +580,7 @@ public final class ClientSession {
 
     func sendFrame(_ f: CapturedFrame) {
         guard connection.isOpen else { return }
+        captureRetry.reset()  // frames are flowing again
         connection.send(media: MediaFrame(kind: .jpeg, ts: f.ts, seq: f.seq, payload: f.jpeg))
         send(EventType.mediaFrameMeta, f.meta)
         history.record(seq: f.seq, ts: f.ts, changedRect: f.changedRect)

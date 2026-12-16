@@ -15,6 +15,16 @@ struct PopoverView: View {
             if let note = state.brainNote, state.status != .connected {
                 brainProblem(note).padding(.horizontal, 14).padding(.bottom, 10)
             }
+            if let note = state.stopNote {
+                HStack(alignment: .top, spacing: 8) {
+                    Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 11)).errorStyle()
+                    ErrorText(note)
+                    Spacer(minLength: 0)
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("stop-notice")
+                .padding(.horizontal, 14).padding(.bottom, 10)
+            }
             if let wait = state.permissionWait {
                 permissionNotice(wait).padding(.horizontal, 14).padding(.bottom, 10)
             }

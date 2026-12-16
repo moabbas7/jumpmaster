@@ -40,6 +40,22 @@ public enum TalkStart: Equatable, Sendable {
     }
 }
 
+/// Which kind of event tap can hear the user (Esc twice, takeover) with the
+/// permissions the app has. A listen-only tap needs Input Monitoring; macOS
+/// creates it without that permission but leaves it disabled, so it hears
+/// nothing. A pass-through tap works with Accessibility, which the app
+/// already needs to act. Pure, so tests pin the order.
+public enum StopTapPlan: Equatable, Sendable {
+    case listenOnly, passThrough
+
+    public static func order(inputMonitoring: Bool, accessibility: Bool) -> [StopTapPlan] {
+        var out: [StopTapPlan] = []
+        if inputMonitoring { out.append(.listenOnly) }
+        if accessibility { out.append(.passThrough) }
+        return out
+    }
+}
+
 /// Whether a line the brain sent reports a failure, so it is drawn in the
 /// error style. The brain starts those lines with "Task failed"
 /// (server/session.py); tests/test_error_style.py keeps the two in step.
