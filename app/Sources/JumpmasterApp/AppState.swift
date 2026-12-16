@@ -35,6 +35,8 @@ struct TaskRecord: Identifiable, Codable, Equatable {
     var steps: [Step] = []
     var duration: Double { (ended ?? Date()).timeIntervalSince(started) }
     var landed: Bool { state == "done" }
+    /// It ended with an error (not stopped by the user).
+    var failed: Bool { !landed && notes.contains(where: FailureText.matches) }
 }
 
 /// A request waiting for the brain. A string literal is a typed request.
@@ -302,6 +304,10 @@ final class AppState: ObservableObject {
     /// The latest answer Jumpmaster gave in words (Copy / Insert).
     @Published var answer: String?
     @Published var answerNote: String?
+    /// The note under the answer reports a failure (drawn in the error style).
+    @Published var answerFailed = false
+    /// The Live line reports a failure.
+    @Published var liveFailed = false
     let memory: MemoryStore
     let loginItem: LaunchAtLogin
     let microphones: AudioInputListing
@@ -312,6 +318,17 @@ final class AppState: ObservableObject {
     @Published var tasks: [TaskRecord] = []
     @Published var draft = ""
     @Published var listening = false
+    /// A permission the app needs and does not have: the system dialog is up
+    /// (`asking`), or it is off in System Settings. Never blocks anything.
+    @Published var permissionWait: PermissionWait?
+    struct PermissionWait: Equatable {
+        let kind: PermissionGate.Kind
+        var asking: Bool
+        var text: String { asking ? kind.waiting : kind.off }
+    }
+    /// "Pointer speed: Slow.": shown in the popover after a setting changed by voice or text.
+    @Published var settingNote: SettingNote?
+    var reconnect = ReconnectPolicy()
     @Published var live = false
     @Published var liveDetail: String?
     /// The model that transcribes on this Mac (LocalSpeechModel id); "" = in the cloud.
@@ -698,9 +715,11 @@ final class AppState: ObservableObject {
             cfg.speechKey = { nil }
         }
         let s = ClientSession(config: cfg, overlay: overlay)
+        s.inputAllowed = { PermissionGate.granted(.accessibility) }
         s.events.connected = { [weak self, weak s] created in
             guard let self, let s, self.session === s else { return }
             self.status = .connected
+            self.reconnect.reset()
             self.brainSession = created.session
             self.brainReportsVoiceLocal = created.voice_local
             self.rememberedTaskIDs.removeAll()
@@ -721,9 +740,18 @@ final class AppState: ObservableObject {
             self.status = .unreachable(why)
             self.failPending(why)
             if self.live { self.endLive(notify: false) }
+            if self.listening { self.mic.stop(); self.listening = false; self.overlay.model.set(state: .idle) }
+            // A drop the user did not ask for: try again by itself, at once and then after short waits.
+            if let wait = self.reconnect.next() {
+                DispatchQueue.main.asyncAfter(deadline: .now() + wait) { [weak self] in
+                    guard let self, case .unreachable = self.status, self.session === s else { return }
+                    self.connect()
+                }
+            }
         }
         s.events.liveState = { [weak self, weak s] l in
             guard let self, let s, self.session === s else { return }
+            self.liveFailed = l.error != nil
             self.liveDetail = l.error ?? l.provider.map { "\($0.split(separator: ":").last ?? "") · \(Int((l.fps ?? 1).rounded())) fps" }
             if !l.on && self.live { self.endLive(notify: false) }
         }
@@ -732,6 +760,7 @@ final class AppState: ObservableObject {
             self?.showAnswer(text)
         }
         s.events.prefs = { [weak self] p in self?.applyPrefs(p) }
+        s.events.permission = { [weak self] kind in self?.need(kind) }
         s.events.label = { [weak self] l in self?.label = BuddyState(label: l.label) }
         s.events.task = { [weak self] t in self?.taskUpdated(t) }
         s.events.commandDone = { [weak self] c, out in
@@ -780,6 +809,12 @@ final class AppState: ObservableObject {
     func runDemo() {
         if let missing = missingKey {
             demo = .failed(missing + " Or go back and pick the Demo model.")
+            return
+        }
+        // A dry run on the real screen needs to see it. Say so, and ask without blocking.
+        guard PermissionGate.granted(.screenRecording) else {
+            need(.screenRecording)
+            demo = .failed(PermissionGate.Kind.screenRecording.off)
             return
         }
         demo = .running
@@ -855,6 +890,7 @@ final class AppState: ObservableObject {
             self.session?.sendAudio(c, seq: self.audioSeq)
         }
         mic.deviceID = chosenMicrophone
+        guard microphoneReady() else { return }
         do { try mic.start() } catch {
             overlay.model.showError("Microphone unavailable")
             return
@@ -869,6 +905,7 @@ final class AppState: ObservableObject {
         guard live else { return }
         live = false
         liveDetail = nil
+        liveFailed = false
         mic.stop()
         if notify { session?.stopLive() }
         overlay.model.setMicLevel(0)
@@ -889,6 +926,7 @@ final class AppState: ObservableObject {
             self.session?.sendAudio(c, seq: self.audioSeq)
         }
         mic.deviceID = chosenMicrophone
+        guard microphoneReady() else { return }
         do {
             try mic.start()
             listening = true
@@ -896,6 +934,62 @@ final class AppState: ObservableObject {
         } catch {
             overlay.model.showError("Microphone unavailable")
         }
+    }
+
+    // MARK: - Permissions: asked off the main thread, never blocking
+
+    /// True when the microphone can be opened now. Otherwise the app says
+    /// why and, when macOS has not been answered yet, asks without blocking.
+    /// It is never left "Listening": the user holds the talk keys again.
+    func microphoneReady() -> Bool {
+        let access: TalkStart.Access
+        switch MicStreamer.permission {
+        case .authorized: access = .allowed
+        case .notDetermined: access = .undecided
+        default: access = .refused
+        }
+        switch TalkStart.decide(access) {
+        case .listen:
+            if permissionWait?.kind == .microphone { permissionWait = nil }
+            return true
+        case .ask:
+            need(.microphone)
+        case .off:
+            permissionWait = PermissionWait(kind: .microphone, asking: false)
+            overlay.model.showError("Microphone is off")
+        }
+        return false
+    }
+
+    /// Show the waiting state and ask. Returns at once; the answer arrives in `permissionAnswered`.
+    func need(_ kind: PermissionGate.Kind) {
+        if PermissionGate.granted(kind) {
+            if permissionWait?.kind == kind { permissionWait = nil }
+            return
+        }
+        guard permissionWait != PermissionWait(kind: kind, asking: true) else { return }
+        permissionWait = PermissionWait(kind: kind, asking: true)
+        PermissionGate.request(kind) { [weak self] ok in self?.permissionAnswered(kind, allowed: ok) }
+    }
+
+    /// The system dialog closed (or there was none to show). Nothing is left
+    /// half-open: no microphone, no Listening, and the brain is reached again at once.
+    func permissionAnswered(_ kind: PermissionGate.Kind, allowed: Bool) {
+        permissionWait = allowed ? nil : PermissionWait(kind: kind, asking: false)
+        if listening, !mic.running { listening = false }
+        if !live { overlay.model.set(state: .idle) }
+        if case .unreachable = status, disclosureAccepted {
+            reconnect.reset()
+            connect()
+        } else if allowed, kind == .screenRecording, status == .connected {
+            session?.retryCapture()
+        }
+    }
+
+    /// Clears a wait the user resolved in System Settings. Called when the popover opens.
+    func refreshPermissionWait() {
+        guard let w = permissionWait, PermissionGate.granted(w.kind) else { return }
+        permissionAnswered(w.kind, allowed: true)
     }
 
     func stopListening() {
@@ -919,11 +1013,14 @@ final class AppState: ObservableObject {
         guard !t.isEmpty, forcedMode == nil else { return }  // the first-run dry run shows its own result
         answer = t
         answerNote = nil
+        answerFailed = false
     }
 
     func copyAnswer() {
         guard let answer else { return }
-        answerNote = AnswerActions.copy(answer, to: pasteboard) ? "Copied" : "Could not copy"
+        let copied = AnswerActions.copy(answer, to: pasteboard)
+        answerNote = copied ? "Copied" : "Could not copy"
+        answerFailed = !copied
     }
 
     /// Type the answer into the focused field of the app the user was in.
@@ -934,6 +1031,7 @@ final class AppState: ObservableObject {
         guard let answer else { return }
         guard let session, status == .connected else {
             answerNote = "Not connected to the brain."
+            answerFailed = true
             return
         }
         NSApp.deactivate()
@@ -941,6 +1039,7 @@ final class AppState: ObservableObject {
             guard let self, self.session === session else { return }
             self.insertPending = session.insertAnswer(answer)
             self.answerNote = self.insertPending ? "Inserting" : "Nothing to insert"
+            self.answerFailed = !self.insertPending
         }
     }
 
@@ -951,6 +1050,7 @@ final class AppState: ObservableObject {
         guard insertPending else { return }
         insertPending = false
         answerNote = !ok ? "Insert did not run" : dryRun ? "Dry run: planned, nothing typed" : "Inserted"
+        answerFailed = !ok
     }
 
     /// Task ids of this session already in memory (ids restart per brain session).
@@ -984,7 +1084,17 @@ final class AppState: ObservableObject {
         let r = PrefsRequest.apply(p, pace: cursorSpeed, colors: overlayColors)
         if r.pace != cursorSpeed { cursorSpeed = r.pace }
         if r.colors != overlayColors { overlayColors = r.colors }
+        note(setting: r.message)
         return r.message.isEmpty ? nil : r.message
+    }
+
+    /// Confirm a setting change in the popover, for a few seconds.
+    func note(setting message: String) {
+        guard let n = SettingNote(message) else { return }
+        settingNote = n
+        DispatchQueue.main.asyncAfter(deadline: .now() + SettingNote.lifetime) { [weak self] in
+            if self?.settingNote == n { self?.settingNote = nil }
+        }
     }
 
     /// Settings > Models > Speed.
@@ -1108,22 +1218,9 @@ final class PermissionsModel: ObservableObject {
         screen = CGPreflightScreenCaptureAccess()
         accessibility = AXIsProcessTrusted()
     }
+    /// Opens the pane; asks first (never on the main thread) so macOS lists the app there.
     static func open(_ pane: String) {
-        // macOS lists an app under a privacy setting only after the app has asked for it.
-        switch pane {
-        case "Privacy_Microphone":
-            if AVCaptureDevice.authorizationStatus(for: .audio) == .notDetermined {
-                AVCaptureDevice.requestAccess(for: .audio) { _ in }
-                return
-            }
-        case "Privacy_ScreenCapture":
-            if !CGPreflightScreenCaptureAccess() { _ = CGRequestScreenCaptureAccess() }
-        case "Privacy_Accessibility":
-            if !AXIsProcessTrusted() {
-                _ = AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
-            }
-        default: break
-        }
-        if let u = URL(string: "x-apple.systempreferences:com.apple.preference.security?\(pane)") { NSWorkspace.shared.open(u) }
+        guard let kind = PermissionGate.Kind.allCases.first(where: { $0.pane == pane }) else { return }
+        PermissionGate.openSettings(kind)
     }
 }

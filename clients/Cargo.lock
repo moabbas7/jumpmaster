@@ -614,7 +614,7 @@ dependencies = [
 
 [[package]]
 name = "jumpmaster-client-core"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "serde",
  "serde_json",
@@ -623,7 +623,7 @@ dependencies = [
 
 [[package]]
 name = "jumpmaster-linux"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "jpeg-encoder",
  "jumpmaster-client-core",
@@ -636,7 +636,7 @@ dependencies = [
 
 [[package]]
 name = "jumpmaster-windows"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "jumpmaster-client-core",
  "windows",

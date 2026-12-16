@@ -105,8 +105,20 @@ public final class ScreenCapturer: NSObject, SCStreamOutput, SCStreamDelegate {
         return content.applications.first { $0.processID == pid }
     }
 
+    public struct NotAllowed: LocalizedError {
+        public var errorDescription: String? { PermissionGate.Kind.screenRecording.off }
+    }
+
+    /// What is on screen. Asking macOS for it without Screen Recording raises
+    /// the system dialog, so it is asked only when access is already granted
+    /// (asking for access is PermissionGate's job).
+    static func shareableContent() async throws -> SCShareableContent {
+        guard PermissionGate.granted(.screenRecording) else { throw NotAllowed() }
+        return try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: false)
+    }
+
     public func start() async throws {
-        var content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: false)
+        var content = try await Self.shareableContent()
         // A just-launched app can take a moment to appear in the shareable
         // content. Wait for it; never fall back to the whole display, or the
         // model would see everything else on screen.
@@ -119,7 +131,7 @@ public final class ScreenCapturer: NSObject, SCStreamOutput, SCStreamDelegate {
                 if let pid = running?.processIdentifier { targetApp = Self.capturableApp(pid: pid, in: content) }
                 if targetApp != nil || Date() >= deadline { break }
                 try await Task.sleep(nanoseconds: 250_000_000)
-                content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: false)
+                content = try await Self.shareableContent()
             }
         }
         if stopped { throw Self.stoppedError }  // stop() during the startup wait
@@ -315,7 +327,7 @@ public final class ScreenCapturer: NSObject, SCStreamOutput, SCStreamDelegate {
                                                               queue: .main) { [weak self] _ in
             guard let self, let s = self.stream else { return }
             Task {
-                guard let content = try? await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: false)
+                guard let content = try? await Self.shareableContent()
                 else { return }
                 let me = ProcessInfo.processInfo.processIdentifier
                 try? await s.updateContentFilter(Self.displayFilter(d, content: content, includeOwn: includeOwn, me: me))

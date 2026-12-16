@@ -170,7 +170,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         NSApp.activate(ignoringOtherApps: true)
         if commandBoxPresentation == .popover, let b = statusItem?.button {
             commandPanel?.close()
-            if !popover.isShown { popover.show(relativeTo: b.bounds, of: b, preferredEdge: .minY) }
+            if !popover.isShown { showPopover(under: b) }
             return
         }
         showCommandPanel()
@@ -191,9 +191,35 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
                                        screen: screen?.frame, notch: notch)
     }
 
+    /// Show the popover under the icon, then check where AppKit really put
+    /// it. In a full-screen Space with the menu bar hidden the icon is not on
+    /// screen and the popover lands in a corner: then the floating window is
+    /// used instead, so the command box is always on the visible screen.
+    func showPopover(under b: NSStatusBarButton) {
+        state.refreshPermissionWait()
+        popover.show(relativeTo: b.bounds, of: b, preferredEdge: .minY)
+    }
+
+    /// After the popover has finished appearing (its frame is final only then).
+    func popoverDidShow(_ notification: Notification) { checkPopoverPlacement() }
+
+    func checkPopoverPlacement() {
+        guard popover.isShown, let pw = popover.contentViewController?.view.window else { return }
+        let anchor = statusItem?.button.flatMap { b in b.window.map { $0.convertToScreen(b.convert(b.bounds, to: nil)) } }
+        guard !CommandBox.placedOnScreen(window: pw.frame, anchor: anchor, screens: NSScreen.screens.map(\.frame)) else { return }
+        showCommandPanel()
+    }
+
     func showCommandPanel() {
         popover.performClose(nil)
+        state.refreshPermissionWait()
+        let screen = NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) } ?? NSScreen.main
         if let p = commandPanel {
+            // It may have been left on another screen or Space: bring it back into view.
+            if let v = screen?.visibleFrame, !v.contains(p.frame) {
+                p.setFrameOrigin(CommandBox.clamped(origin: CommandBox.floatingOrigin(size: p.frame.size, visibleFrame: v),
+                                                    size: p.frame.size, visibleFrame: v))
+            }
             p.makeKeyAndOrderFront(nil)
             return
         }
@@ -210,8 +236,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         p.isReleasedWhenClosed = false
         p.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
         p.setAccessibilityLabel("Jumpmaster command box")
-        if let screen = NSScreen.main {
-            p.setFrameOrigin(CommandBox.floatingOrigin(size: p.frame.size, visibleFrame: screen.visibleFrame))
+        if let v = screen?.visibleFrame {
+            p.setFrameOrigin(CommandBox.clamped(origin: CommandBox.floatingOrigin(size: p.frame.size, visibleFrame: v),
+                                                size: p.frame.size, visibleFrame: v))
         }
         commandPanel = p
         p.makeKeyAndOrderFront(nil)
@@ -292,7 +319,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             statusMenu().popUp(positioning: nil, at: NSPoint(x: 0, y: b.bounds.height + 4), in: b)
             return
         }
-        if popover.isShown { popover.performClose(nil) } else { popover.show(relativeTo: b.bounds, of: b, preferredEdge: .minY) }
+        if popover.isShown {
+            popover.performClose(nil)
+        } else if commandBoxPresentation == .popover {
+            showPopover(under: b)
+        } else {
+            showCommandPanel()
+        }
     }
 
     /// Right-click (or Control-click) on the menu-bar icon.

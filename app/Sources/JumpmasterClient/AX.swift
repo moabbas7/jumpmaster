@@ -188,11 +188,6 @@ public struct AXNode: CustomStringConvertible {
 public enum AXPermission {
     public static var trusted: Bool { AXIsProcessTrusted() }
 
-    /// Shows the system prompt only when `prompt` is true.
-    public static func check(prompt: Bool) -> Bool {
-        let key = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
-        return AXIsProcessTrustedWithOptions([key: prompt] as CFDictionary)
-    }
 }
 
 /// Finding running apps by name or bundle id.

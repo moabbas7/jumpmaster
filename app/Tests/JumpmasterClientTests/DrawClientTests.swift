@@ -10,9 +10,19 @@ import Testing
 @MainActor @Suite struct DrawClientTests {
     let m = Mapping(shotW: 1000, shotH: 500, display: DisplayGeometry(id: 1, x: 100, y: 50, widthPt: 500, heightPt: 250, scale: 2))
 
-    func waitUntil(_ cond: () -> Bool, timeout: Double = 3) async {
-        let end = Date().addingTimeInterval(timeout)
-        while !cond() && Date() < end { try? await Task.sleep(nanoseconds: 10_000_000) }
+    /// Waits for work that runs on the main actor. The budget is counted in
+    /// turns this test actually got, not in seconds: the suites run in
+    /// parallel and share the main actor, so on a loaded machine (CI) seconds
+    /// can pass before the commands get a single turn, and a wall-clock
+    /// deadline then gives up with the work not even started.
+    func waitUntil(_ cond: () -> Bool, turns: Int = 1500, _ what: String = "the draw commands",
+                   at: SourceLocation = #_sourceLocation) async {
+        var left = turns
+        while !cond() && left > 0 {
+            try? await Task.sleep(nanoseconds: 10_000_000)
+            left -= 1
+        }
+        if !cond() { Issue.record("timed out waiting for \(what)", sourceLocation: at) }
     }
 
     /// A Guide session with an overlay (never shown) and a fake screen.
@@ -72,6 +82,7 @@ import Testing
         // The fake app has a password field at 150,100 (global points): line 300 100 in frame px.
         let (s, done, _) = session(fields: [CGRect(x: 240, y: 90, width: 120, height: 24)])
         await run(s, done, ["box 260 60 200 120", "box 0 0 40 40"])
+        guard done.value.count == 2 else { return }  // waitUntil already recorded the timeout
         #expect(done.value[0].1.error?.hasPrefix("draw_secure_field") == true)
         #expect(done.value[1].1.ok)
         #expect(s.overlay?.drawing.store.items.count == 1)
@@ -81,7 +92,7 @@ import Testing
         let (s, done, _) = session()
         await run(s, done, (0...DrawLimits.maxKept).map { "box 10 10 20 20 @k\($0) keep" })
         let errors = done.value.compactMap(\.1.error)
-        #expect(errors.count == 1 && errors[0].hasPrefix("draw_limit"))
+        #expect(errors.count == 1 && errors.first?.hasPrefix("draw_limit") == true)
         #expect(s.overlay?.drawing.store.board.kept == DrawLimits.maxKept)
         await run(s, done, (0..<30).map { "circle 100 100 \($0 + 5)" })
         #expect(s.overlay?.drawing.store.items.count == DrawLimits.maxOnScreen)
@@ -91,7 +102,7 @@ import Testing
         let (s, done, events) = session()
         s.overlay?.drawing.store.setPaused(true)
         await run(s, done, ["box 10 10 20 20"])
-        #expect(done.value[0].1.error?.hasPrefix("draw_paused") == true)
+        #expect(done.value.first?.1.error?.hasPrefix("draw_paused") == true)
         #expect(events.value.map(\.kind) == ["paused"])
         s.overlay?.drawing.store.setPaused(false)
         #expect(events.value.map(\.kind) == ["paused", "resumed"])

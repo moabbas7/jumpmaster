@@ -15,6 +15,9 @@ struct PopoverView: View {
             if let note = state.brainNote, state.status != .connected {
                 brainProblem(note).padding(.horizontal, 14).padding(.bottom, 10)
             }
+            if let wait = state.permissionWait {
+                permissionNotice(wait).padding(.horizontal, 14).padding(.bottom, 10)
+            }
             if state.status == .connected {
                 sending.padding(.horizontal, 14).padding(.bottom, 10)
             }
@@ -28,6 +31,9 @@ struct PopoverView: View {
             }
             if let note = state.updateNote {
                 updateNotice(note).padding(.horizontal, 14).padding(.top, 6)
+            }
+            if let note = state.settingNote {
+                settingNotice(note.text).padding(.horizontal, 14).padding(.top, 6)
             }
             mode.padding(.horizontal, 14).padding(.top, 10).padding(.bottom, 12)
             if let a = state.answer {
@@ -67,7 +73,7 @@ struct PopoverView: View {
             } else {
                 ProgressView().controlSize(.mini)
             }
-            Text(note).font(T.callout).foregroundStyle(P.ink2).fixedSize(horizontal: false, vertical: true)
+            Text(note).font(T.callout).foregroundStyle(P.ink2).errorStyle(failed).fixedSize(horizontal: false, vertical: true)
                 .textSelection(.enabled)
             Spacer(minLength: 0)
             if failed { Button("Retry") { state.connect() }.buttonStyle(LinkButton()) }
@@ -170,12 +176,43 @@ struct PopoverView: View {
         .accessibilityLabel("Talk shortcut: hold \(state.companion.talk.words), from any app")
     }
 
+    /// A permission the app is waiting for (the system dialog is up) or that
+    /// is off. The app stays usable; nothing waits on the dialog.
+    func permissionNotice(_ wait: AppState.PermissionWait) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            if wait.asking {
+                ProgressView().controlSize(.mini)
+                Text(wait.text).font(T.callout).foregroundStyle(P.ink2).fixedSize(horizontal: false, vertical: true)
+            } else {
+                Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 11)).errorStyle()
+                ErrorText(wait.text)
+            }
+            Spacer(minLength: 0)
+            if !wait.asking {
+                Button("Open Settings") { PermissionGate.openSettings(wait.kind) }.buttonStyle(LinkButton())
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("permission-notice")
+    }
+
+    /// "Pointer speed: Slow.": a setting was just changed by voice or text.
+    func settingNotice(_ text: String) -> some View {
+        HStack(alignment: .top, spacing: 6) {
+            Image(systemName: "checkmark.circle.fill").font(.system(size: 11)).foregroundStyle(P.canopy)
+            Text(text).font(T.callout).foregroundStyle(P.ink).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("setting-notice")
+    }
+
     /// Under the talk hint: the shortcut was changed for this Mac, or the
     /// chosen one is held by macOS or another app (also in Settings > Shortcuts).
     func shortcutNotice(_ note: String, dismissable: Bool) -> some View {
         HStack(alignment: .top, spacing: 6) {
             Image(systemName: "keyboard").font(.system(size: 10)).foregroundStyle(P.hold)
-            Text(note).font(T.caption).foregroundStyle(P.ink2).fixedSize(horizontal: false, vertical: true)
+            Text(note).font(T.caption).foregroundStyle(P.ink2).errorStyle(!dismissable).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
             if dismissable {
                 Button("OK") { state.talkMovedNote = nil }.buttonStyle(LinkButton())
@@ -204,7 +241,7 @@ struct PopoverView: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text("Live").font(T.label).foregroundStyle(P.ink)
                 Text(state.live ? (state.liveDetail ?? "Listening and watching") : "Talk while it watches and acts")
-                    .font(T.caption).foregroundStyle(P.ink2).lineLimit(1)
+                    .font(T.caption).foregroundStyle(P.ink2).errorStyle(state.live && state.liveFailed).lineLimit(1)
             }
             Spacer()
             Toggle("", isOn: Binding(get: { state.live }, set: { state.setLive($0) }))
@@ -235,7 +272,7 @@ struct PopoverView: View {
                 Button("Insert") { state.insertAnswer() }.buttonStyle(SecondaryButton())
                     .help("Types the answer into the field you were in, through the safety checks, in the current mode.")
                 Spacer()
-                if let note = state.answerNote { Text(note).font(T.caption).foregroundStyle(P.ink2) }
+                if let note = state.answerNote { Text(note).font(T.caption).foregroundStyle(P.ink2).errorStyle(state.answerFailed) }
             }
         }
         .padding(10)

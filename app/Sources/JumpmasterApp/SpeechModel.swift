@@ -154,7 +154,7 @@ struct SpeechRecognitionSection: View {
                 }
             }
             Text(m.note).font(T.callout).foregroundStyle(P.ink2)
-            if case .failed(let why) = models.state(m.id) { Text(why).font(T.callout).foregroundStyle(P.cutaway) }
+            if case .failed(let why) = models.state(m.id) { ErrorText(why) }
         }
     }
 

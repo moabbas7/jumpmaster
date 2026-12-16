@@ -53,6 +53,7 @@ enum Connect {
             overlay = o
         }
         let s = ClientSession(config: cfg, overlay: overlay)
+        s.inputAllowed = { PermissionGate.granted(.accessibility) }
         let t0 = Date()
         func log(_ m: String) { print(String(format: "[%6.2f] ", Date().timeIntervalSince(t0)) + m); fflush(stdout) }
         var frames = 0

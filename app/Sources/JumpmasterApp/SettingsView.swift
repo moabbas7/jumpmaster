@@ -193,7 +193,7 @@ struct SettingsView: View {
                 }
             }
             if let note = state.brainNote {
-                Text(note).font(T.callout).foregroundStyle(P.ink2).textSelection(.enabled)
+                Text(note).font(T.callout).foregroundStyle(P.ink2).errorStyle(brainFailed).textSelection(.enabled)
             }
             Toggle(isOn: $state.autoStartBrain) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -238,6 +238,8 @@ struct SettingsView: View {
         }
     }
 
+    var brainFailed: Bool { if case .unreachable = state.status { return true }; return false }
+
     var statusDot: some View {
         let (text, color): (String, Color) = {
             switch state.status {
@@ -280,7 +282,7 @@ struct SettingsView: View {
                         }.disabled(!keyDraft.canSave)
                     }
                 }
-                if keyDraft.saveFailed { Text("Could not save to Keychain. Try again.").foregroundStyle(P.cutaway) }
+                if keyDraft.saveFailed { ErrorText("Could not save to Keychain. Try again.") }
                 Text("Keys stay in your login Keychain. Jumpmaster hands the selected model's key (and the OpenAI key, for voice) only to the brain it starts on this Mac, as that process's environment: never over the network, never to files or logs. Saving a key or changing the model restarts that brain. A brain you start yourself, or a remote one, uses its own environment.")
                     .font(T.callout).foregroundStyle(P.ink2)
             }
@@ -374,7 +376,7 @@ struct SettingsView: View {
                         state.companion.open = s
                     }
                 }
-                if let note = state.openShortcutNote { Text(note).font(T.callout).foregroundStyle(P.cutaway) }
+                if let note = state.openShortcutNote { ErrorText(note) }
                 LabeledContent("Stop everything") { Keycap(text: "Esc Esc") }
                 LabeledContent("Also stop with") {
                     ShortcutRecorder(current: state.companion.stop, others: [state.companion.talk, state.companion.open],
@@ -383,7 +385,7 @@ struct SettingsView: View {
                     }
                 }
                 LabeledContent("Confirm / cancel") { HStack { Keycap(text: "Return"); Keycap(text: "Esc") } }
-                if let note = state.shortcutNote { Text(note).font(T.callout).foregroundStyle(P.cutaway) }
+                if let note = state.shortcutNote { ErrorText(note) }
                 Text("Esc twice always stops everything and cannot be changed. Shortcuts macOS already uses (Spotlight, screenshots, app switching and others) are refused.")
                     .font(T.callout).foregroundStyle(P.ink2)
                 if state.companion.talk != .defaultTalk {
@@ -597,7 +599,7 @@ struct SettingsView: View {
                 appNotes.add(app: noteApp, note: noteText) { ok in if ok { noteText = "" } }
             }
             .disabled(appNotes.working || noteApp.isEmpty || noteText.trimmingCharacters(in: .whitespaces).isEmpty)
-            if let why = appNotes.error { Text(why).font(T.callout).foregroundStyle(P.cutaway) }
+            if let why = appNotes.error { ErrorText(why) }
         }
         .confirmationDialog(
             "Remove all notes for \(removeNotesApp ?? "this app")?",

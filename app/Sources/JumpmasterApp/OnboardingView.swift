@@ -522,17 +522,17 @@ struct OnboardingView: View {
     @ViewBuilder var permissionsStep: some View {
         VStack(spacing: 10) {
             permissionRow(icon: "hand.tap.fill", name: "Accessibility",
-                          why: "Press buttons and type for you. Stops the moment you touch the mouse.",
+                          purpose: "Press buttons and type for you. Stops the moment you touch the mouse.",
                           granted: axGranted, button: "Open Settings") {
                 PermissionsModel.open("Privacy_Accessibility")
             }
             permissionRow(icon: "rectangle.dashed.badge.record", name: "Screen Recording",
-                          why: "See your screen, so it knows where to click.",
+                          purpose: "See your screen, so it knows where to click.",
                           granted: screenGranted, button: "Open Settings") {
                 PermissionsModel.open("Privacy_ScreenCapture")
             }
             permissionRow(icon: "mic.fill", name: "Microphone",
-                          why: "Hear you while you hold the talk keys.",
+                          purpose: "Hear you while you hold the talk keys.",
                           note: micNote,
                           granted: micGranted, button: mic.status == .notDetermined ? "Allow" : "Open Settings") {
                 Task { await mic.resolve { PermissionsModel.open("Privacy_Microphone") } }
@@ -551,7 +551,7 @@ struct OnboardingView: View {
         }
     }
 
-    func permissionRow(icon: String, name: String, why: String, note: String? = nil, granted: Bool, button: String,
+    func permissionRow(icon: String, name: String, purpose: String, note: String? = nil, granted: Bool, button: String,
                        action: @escaping () -> Void) -> some View {
         HStack(spacing: 14) {
             Image(systemName: icon).font(.system(size: 17, weight: .semibold)).foregroundStyle(OB.ink)
@@ -560,7 +560,7 @@ struct OnboardingView: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
                 Text(name).font(.system(.title3, weight: .semibold)).foregroundStyle(OB.ink)
-                Text(why).font(.callout).foregroundStyle(OB.ink2).fixedSize(horizontal: false, vertical: true)
+                Text(purpose).font(.callout).foregroundStyle(OB.ink2).fixedSize(horizontal: false, vertical: true)
                 if let note { Text(note).font(.system(.callout, weight: .semibold)).foregroundStyle(OB.ink) }
             }
             .accessibilityElement(children: .combine)
@@ -707,7 +707,7 @@ struct OnboardingView: View {
                 .disabled(!flow.maySend(facts) || state.demo == .running)
                 .obControl(hasKey ? "Try a dry run on your own screen" : "Try \(AppState.instantDemoText) on your screen",
                            hint: "Dry run: Jumpmaster looks and plans on your real screen, and clicks nothing. Uses the model you picked.")
-                if let line = demoLine { Text(line).font(.callout).foregroundStyle(OB.ink2).lineLimit(2) }
+                if let line = demoLine { Text(line).font(.callout).foregroundStyle(OB.ink2).errorStyle(demoFailed).lineLimit(3) }
             }
             VStack(spacing: 12) {
                 OBSwitch(title: "Open Jumpmaster at login", detail: launchNote,
@@ -749,6 +749,8 @@ struct OnboardingView: View {
         .obLabel((open.map { "Press \($0.words) to open Jumpmaster from any app, even when its menu-bar icon is hidden." }
                   ?? fallback) + (state.openShortcutNote.map { " " + $0 } ?? ""))
     }
+
+    var demoFailed: Bool { if case .failed = state.demo { return true }; return false }
 
     var demoLine: String? {
         switch state.demo {

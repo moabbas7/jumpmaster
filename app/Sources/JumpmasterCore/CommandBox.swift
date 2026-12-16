@@ -44,6 +44,25 @@ public enum CommandBox {
         return nil
     }
 
+    /// Whether a window that was just shown is really on a screen: all of it
+    /// inside one screen, and not pushed into that screen's top-left corner
+    /// (where AppKit puts a popover whose anchor is not on screen, as in a
+    /// full-screen Space with the menu bar hidden). `anchor` is the menu-bar
+    /// button it should hang from. All rects in screen coordinates.
+    public static func placedOnScreen(window: CGRect, anchor: CGRect?, screens: [CGRect]) -> Bool {
+        guard window.width > 0, window.height > 0,
+              let screen = screens.first(where: { $0.insetBy(dx: -1, dy: -1).contains(window) }) else { return false }
+        guard let a = anchor, a.width > 0, a.height > 0, screen.contains(CGPoint(x: a.midX, y: a.midY)) else { return false }
+        // A popover under the icon overlaps it sideways and sits below it.
+        return window.maxX > a.minX && window.minX < a.maxX && window.maxY <= a.maxY + 8
+    }
+
+    /// The same origin moved, if needed, so the whole window is inside the visible frame.
+    public static func clamped(origin o: CGPoint, size: CGSize, visibleFrame v: CGRect) -> CGPoint {
+        CGPoint(x: min(max(o.x, v.minX), max(v.minX, v.maxX - size.width)),
+                y: min(max(o.y, v.minY), max(v.minY, v.maxY - size.height)))
+    }
+
     /// Window origin (bottom-left, AppKit screen coordinates) of the floating
     /// command box: centred, just under the menu bar of the screen's visible frame.
     public static func floatingOrigin(size: CGSize, visibleFrame v: CGRect, gap: CGFloat = 12) -> CGPoint {

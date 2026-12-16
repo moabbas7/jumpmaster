@@ -4,6 +4,36 @@ import SwiftUI
 
 /// Jumpmaster design tokens. Every colour, font,
 /// radius, spring and timing used by the overlay and the app comes from here.
+/// The one style for failure and error text: the danger red, and nothing
+/// else. Every error string is drawn through `.errorStyle()` (or `ErrorText`);
+/// tests/test_error_style.py fails if one is drawn another way.
+public enum ErrorStyle {
+    public static let lightHex = Brand.danger
+    public static let darkHex = Brand.dangerOnDark
+    public static var color: Color { Theme.Palette.cutaway }
+}
+
+public extension View {
+    /// Failure and error text. `on: false` leaves the view as it was, for a
+    /// line that is an error only in some states.
+    @ViewBuilder func errorStyle(_ on: Bool = true) -> some View {
+        if on { foregroundStyle(ErrorStyle.color) } else { self }
+    }
+}
+
+/// A line of failure text, in the error style.
+public struct ErrorText: View {
+    let text: String
+    let font: Font
+    public init(_ text: String, font: Font = Theme.Typography.callout) {
+        self.text = text
+        self.font = font
+    }
+    public var body: some View {
+        Text(text).font(font).errorStyle().fixedSize(horizontal: false, vertical: true)
+    }
+}
+
 public enum Theme {
     /// Light/dark colour from two hex values (alpha optional).
     static func dynamic(_ light: UInt32, _ dark: UInt32, la: CGFloat = 1, da: CGFloat = 1) -> Color {

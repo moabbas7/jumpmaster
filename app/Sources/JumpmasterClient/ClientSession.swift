@@ -86,6 +86,8 @@ public struct SessionEvents {
     public var say: (String) -> Void = { _ in }
     /// The user asked for a settings change in words; returns what to tell them.
     public var prefs: (PrefsSet) -> String? = { _ in nil }
+    /// A permission is missing; the app shows it and asks (never on the main thread).
+    public var permission: (PermissionGate.Kind) -> Void = { _ in }
     public var error: (ErrorEvent) -> Void = { _ in }
     public var commandDone: (WireCommand, ExecOutcome) -> Void = { _, _ in }
     public var safety: (SafetyEvent, Bool) -> Void = { _, _ in }  // (event, finished)
@@ -140,6 +142,21 @@ public final class ClientSession {
         guard command.mode == config.mode.rawValue,
               config.mode != .drive || config.driveConsent else { return nil }
         return executor
+    }
+
+    /// Whether input may be posted to other apps (macOS: Accessibility).
+    /// Without it posted clicks and keys are dropped silently, so a command
+    /// is refused instead of being reported as done. The app and the CLI set
+    /// this to the real check; tests leave it open.
+    public var inputAllowed: () -> Bool = { true }
+    public static let accessibilityOff = "accessibility_off: Accessibility is off for Jumpmaster, so nothing was clicked or typed"
+
+    /// True (and the command is finished as failed) when real input is wanted but not allowed.
+    func refusedForAccessibility(_ cmd: WireCommand, backend: Executor) -> Bool {
+        guard backend === executor, !inputAllowed() else { return false }
+        finish(cmd, ExecOutcome(ok: false, error: Self.accessibilityOff, via: "none"))
+        events.permission(.accessibility)
+        return true
     }
 
     var queue: [WireCommand] = []
@@ -298,6 +315,14 @@ public final class ClientSession {
     }
 
     func startCapture() {
+        // Without Screen Recording the first capture call raises the system
+        // dialog and then fails. Say what is missing instead, and start when it is on.
+        guard PermissionGate.granted(.screenRecording) else {
+            capturing = false
+            events.log("capture: Screen Recording is off")
+            events.permission(.screenRecording)
+            return
+        }
         let c = ScreenCapturer(options: configCapture(), clock: clock) { [weak self] f in
             DispatchQueue.main.async { self?.sendFrame(f) }
         }
@@ -319,6 +344,13 @@ public final class ClientSession {
             }
         }
         watchTargetApp()
+    }
+
+    /// Screen Recording was turned on: start capturing if this session wanted to.
+    public func retryCapture() {
+        guard connection.isOpen, config.captureEnabled, !capturing else { return }
+        capturer?.stop()
+        startCapture()
     }
 
     /// False when target-app capture refused (app not on screen yet) or the
@@ -942,6 +974,7 @@ public final class ClientSession {
             finish(cmd, out)
             return
         }
+        if refusedForAccessibility(cmd, backend: backend) { return }
         // The action runs now; the Drop flies to the target alongside it.
         if let pt = command.point, let m = mapping, let o = overlay, config.flyToTargets {
             let g = m.toGlobal(Double(pt.x), Double(pt.y))
@@ -969,6 +1002,9 @@ public final class ClientSession {
             return
         }
         let mapping = latest
+        var draws = false
+        if case .draw = command { draws = true }
+        if !command.isShow, !draws, refusedForAccessibility(cmd, backend: backend) { return }
         if let o = overlay, let c = entry.snapshot.center, config.flyToTargets, !command.isShow {
             o.model.fly(to: CGPoint(x: c.x, y: c.y))
         }

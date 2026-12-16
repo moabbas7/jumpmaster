@@ -99,7 +99,7 @@ public final class MicrophonePermission: ObservableObject {
 
     public convenience init() {
         self.init(readStatus: { MicStreamer.permission },
-                  request: { await AVCaptureDevice.requestAccess(for: .audio) })
+                  request: { await PermissionGate.request(.microphone) })
     }
 
     init(readStatus: @escaping () -> AVAuthorizationStatus, request: @escaping () async -> Bool) {
@@ -142,9 +142,18 @@ public final class MicStreamer {
     public init() {}
 
     public static var permission: AVAuthorizationStatus { AVCaptureDevice.authorizationStatus(for: .audio) }
+    /// Whether the microphone may be opened now. Tests replace it.
+    public var allowed: () -> Bool = { PermissionGate.granted(.microphone) }
+
+    public enum Failure: Error { case notAllowed }
 
     public func start() throws {
         guard !running else { return }
+        // Opening the input node asks for the microphone when macOS has not
+        // been answered yet, and that call does not return until the dialog
+        // is closed. So it is only opened once access is already granted;
+        // asking is PermissionGate's job.
+        guard allowed() else { throw Failure.notAllowed }
         let input = engine.inputNode
         if var id = deviceID, let unit = input.audioUnit {
             // A device that vanished since Settings listed it: keep the default.
